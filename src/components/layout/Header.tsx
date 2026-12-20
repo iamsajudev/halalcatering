@@ -1,0 +1,299 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, ChevronDown, Menu, Search, X } from "lucide-react";
+import { NAV_ITEMS, SITE_META } from "@/data/navigation";
+import { useUiStore } from "@/store/useUiStore";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { cn } from "@/lib/cn";
+import TopBar from "./TopBar";
+
+const easeCurve = [0.22, 1, 0.36, 1] as const;
+
+export function Header() {
+    const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+    const [hoveredNav, setHoveredNav] = useState<string | null>(null);
+    const [query, setQuery] = useState("");
+    const [isPinned, setIsPinned] = useState(false);
+    const [navHeight, setNavHeight] = useState(80);
+
+    const topWrapRef = useRef<HTMLDivElement>(null);
+    const navRef = useRef<HTMLDivElement>(null);
+
+    const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
+    const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
+    const setBookingDrawerOpen = useUiStore((s) => s.setBookingDrawerOpen);
+    const searchOpen = useUiStore((s) => s.searchOpen);
+    const setSearchOpen = useUiStore((s) => s.setSearchOpen);
+
+    useEffect(() => {
+        const updateMetrics = () => {
+            const topHeight = topWrapRef.current?.offsetHeight ?? 36;
+            const currentNavHeight = navRef.current?.offsetHeight ?? 80;
+            setNavHeight(currentNavHeight);
+            setIsPinned(window.scrollY >= topHeight);
+        };
+
+        updateMetrics();
+        window.addEventListener("scroll", updateMetrics, { passive: true });
+        window.addEventListener("resize", updateMetrics);
+        return () => {
+            window.removeEventListener("scroll", updateMetrics);
+            window.removeEventListener("resize", updateMetrics);
+        };
+    }, []);
+
+    return (
+        <header className="w-full">
+            {/* Scrolls away normally */}
+            <div ref={topWrapRef}>
+                <TopBar />
+            </div>
+
+            {/* Reserves layout height when main nav becomes fixed */}
+            {isPinned && <div style={{ height: navHeight }} aria-hidden="true" />}
+
+            {/* Main Navigation Bar: sticky on scroll down */}
+            <div
+                ref={navRef}
+                className={cn(
+                    "transition-all duration-300 ease-out",
+                    isPinned
+                        ? "fixed inset-x-0 top-0 z-40 border-b border-border/70 bg-bg/85 shadow-[0_8px_30px_rgba(0,0,0,0.06)] backdrop-blur-xl dark:border-white/10 dark:shadow-[0_12px_40px_rgba(0,0,0,0.45)]"
+                        : "relative z-30 border-b border-border/50 bg-bg/95 backdrop-blur-md"
+                )}
+            >
+                <div
+                    className={cn(
+                        "mx-auto flex max-w-7xl items-center justify-between px-4 transition-all duration-300 sm:px-6 lg:px-8",
+                        isPinned ? "h-[72px]" : "h-20"
+                    )}
+                >
+                    {/* Brand Logo */}
+                    <Link
+                        href="/"
+                        aria-label={`${SITE_META.brand} home`}
+                        className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
+                    >
+                        <Image
+                            src="/images/logo/logo-main.png"
+                            alt={SITE_META.brand}
+                            width={110}
+                            height={40}
+                            priority
+                            className="block  w-auto object-contain dark:hidden"
+                        />
+                        <Image
+                            src="/images/logo/logo-white.png"
+                            alt={SITE_META.brand}
+                            width={110}
+                            height={40}
+                            priority
+                            className="hidden  w-auto object-contain dark:block"
+                        />
+                    </Link>
+
+                    {/* Desktop Navigation inside subtle frosted pill */}
+                    <nav
+                        aria-label="Primary navigation"
+                        onMouseLeave={() => {
+                            setHoveredNav(null);
+                            setOpenDropdown(null);
+                        }}
+                        className="hidden items-center gap-1 rounded-full border border-border/60 bg-surface/65 p-1.5 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] lg:flex"
+                    >
+                        {NAV_ITEMS.map((item) => {
+                            const hasSub = Boolean(item.items?.length);
+                            const isOpen = openDropdown === item.label;
+                            const isHovered = hoveredNav === item.label;
+
+                            if (!hasSub) {
+                                return (
+                                    <Link
+                                        key={item.label}
+                                        href={item.href}
+                                        onMouseEnter={() => {
+                                            setHoveredNav(item.label);
+                                            setOpenDropdown(null);
+                                        }}
+                                        className="relative rounded-full px-4 py-1.5 text-sm font-medium text-ink/80 transition-colors hover:text-ink"
+                                    >
+                                        {isHovered && (
+                                            <motion.span
+                                                layoutId="nav-hover-pill"
+                                                transition={{ duration: 0.2, ease: easeCurve }}
+                                                className="absolute inset-0 rounded-full bg-surface-muted/90 dark:bg-white/10"
+                                            />
+                                        )}
+                                        <span className="relative z-10">{item.label}</span>
+                                    </Link>
+                                );
+                            }
+
+                            return (
+                                <div
+                                    key={item.label}
+                                    className="relative"
+                                    onMouseEnter={() => {
+                                        setHoveredNav(item.label);
+                                        setOpenDropdown(item.label);
+                                    }}
+                                >
+                                    <button
+                                        type="button"
+                                        aria-expanded={isOpen}
+                                        onClick={() => setOpenDropdown(isOpen ? null : item.label)}
+                                        className="relative inline-flex items-center gap-1 rounded-full px-4 py-1.5 text-sm font-medium text-ink/80 transition-colors hover:text-ink"
+                                    >
+                                        {(isHovered || isOpen) && (
+                                            <motion.span
+                                                layoutId="nav-hover-pill"
+                                                transition={{ duration: 0.2, ease: easeCurve }}
+                                                className="absolute inset-0 rounded-full bg-surface-muted/90 dark:bg-white/10"
+                                            />
+                                        )}
+                                        <span className="relative z-10">{item.label}</span>
+                                        <ChevronDown
+                                            className={cn(
+                                                "relative z-10 h-3.5 w-3.5 transition-transform duration-200",
+                                                isOpen && "rotate-180"
+                                            )}
+                                        />
+                                    </button>
+
+                                    <AnimatePresence>
+                                        {isOpen && (
+                                            <motion.div
+                                                initial={{ opacity: 0, y: 10, scale: 0.96 }}
+                                                animate={{ opacity: 1, y: 0, scale: 1 }}
+                                                exit={{ opacity: 0, y: 6, scale: 0.97 }}
+                                                transition={{ duration: 0.18, ease: easeCurve }}
+                                                className="absolute left-0 top-full pt-3"
+                                            >
+                                                <div className="w-56 overflow-hidden rounded-2xl border border-border/80 bg-surface/95 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#161b18]/95 dark:shadow-black/50">
+                                                    {item.items?.map((sub) => (
+                                                        <Link
+                                                            key={sub.label}
+                                                            href={sub.href}
+                                                            onClick={() => {
+                                                                setOpenDropdown(null);
+                                                                setHoveredNav(null);
+                                                            }}
+                                                            className="group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm text-ink/80 transition-all hover:bg-surface-muted hover:pl-4 hover:text-ink dark:hover:bg-white/[0.08]"
+                                                        >
+                                                            <span>{sub.label}</span>
+                                                            <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-70" />
+                                                        </Link>
+                                                    ))}
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+                            );
+                        })}
+                    </nav>
+
+                    {/* Right Actions */}
+                    <div className="flex items-center gap-2 sm:gap-2.5">
+                        <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.94 }}
+                            onClick={() => setSearchOpen(!searchOpen)}
+                            aria-label="Toggle site search"
+                            className={cn(
+                                "inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-surface/70 text-ink/80 transition hover:bg-surface-muted hover:text-ink dark:border-white/10 dark:bg-white/[0.04]",
+                                searchOpen && "border-[#243d32]/40 bg-surface-muted text-ink"
+                            )}
+                        >
+                            {searchOpen ? (
+                                <X className="h-4 w-4" />
+                            ) : (
+                                <Search className="h-4 w-4" />
+                            )}
+                        </motion.button>
+
+                        <ThemeToggle className="border-border/70 bg-surface/70 dark:border-white/10 dark:bg-white/[0.04]" />
+
+                        <motion.button
+                            type="button"
+                            whileHover={{ y: -1 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => setBookingDrawerOpen(true)}
+                            className="group hidden items-center gap-2 rounded-full bg-[#243d32] px-5 py-2.5 text-sm font-medium text-[#f4f7f5] shadow-sm shadow-[#243d32]/25 ring-1 ring-white/10 transition hover:bg-[#1a2e25] dark:bg-[#315946] dark:hover:bg-[#3d6d56] sm:inline-flex"
+                        >
+                            <span>Plan Your Dinner</span>
+                            <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        </motion.button>
+
+                        <motion.button
+                            type="button"
+                            whileTap={{ scale: 0.94 }}
+                            onClick={() => setMobileNavOpen(!mobileNavOpen)}
+                            aria-label="Toggle mobile menu"
+                            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border/70 bg-surface/70 text-ink lg:hidden"
+                        >
+                            {mobileNavOpen ? (
+                                <X className="h-4 w-4" />
+                            ) : (
+                                <Menu className="h-4 w-4" />
+                            )}
+                        </motion.button>
+                    </div>
+                </div>
+
+                {/* Animated Search Bar */}
+                <AnimatePresence initial={false}>
+                    {searchOpen && (
+                        <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: "auto", opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            transition={{ duration: 0.22, ease: easeCurve }}
+                            className="overflow-hidden border-t border-border/60 bg-surface/95 backdrop-blur-xl dark:border-white/10"
+                        >
+                            <div className="px-4 py-3.5 sm:px-6 lg:px-8">
+                                <form
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        setSearchOpen(false);
+                                    }}
+                                    className="mx-auto flex max-w-2xl items-center gap-3 rounded-full border border-border/80 bg-bg px-4 py-2 shadow-inner dark:border-white/10 dark:bg-[#121614]"
+                                >
+                                    <Search className="h-4 w-4 shrink-0 text-ink-muted" />
+                                    <input
+                                        type="search"
+                                        autoFocus
+                                        value={query}
+                                        onChange={(e) => setQuery(e.target.value)}
+                                        placeholder="Search menus, weddings, mobile bar, tasting..."
+                                        className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
+                                    />
+                                    {query && (
+                                        <button
+                                            type="button"
+                                            onClick={() => setQuery("")}
+                                            aria-label="Clear search"
+                                            className="text-ink-muted transition hover:text-ink"
+                                        >
+                                            <X className="h-3.5 w-3.5" />
+                                        </button>
+                                    )}
+                                    <button
+                                        type="submit"
+                                        className="rounded-full bg-[#243d32] px-4 py-1.5 text-xs font-medium text-white transition hover:bg-[#1a2e25] dark:bg-[#315946]"
+                                    >
+                                        Search
+                                    </button>
+                                </form>
+                            </div>
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
+        </header>
+    );
+}
