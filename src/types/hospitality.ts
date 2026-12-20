@@ -1,4 +1,9 @@
-export type DietaryTag = "halal" | "vegetarian" | "vegan" | "gluten-free" | "spicy";
+export type DietaryTag =
+  | "halal"
+  | "vegetarian"
+  | "vegan"
+  | "gluten-free"
+  | "spicy";
 
 export interface NavSubItem {
   label: string;
@@ -51,6 +56,10 @@ export interface InquiryDraft {
   eventDate: string;
   guestCount: number;
   venue: string;
+  occasion: string;
+  budgetRange: string;
+  experience: string;
+  dietaryNotes: string;
   customerName: string;
   email: string;
   phone: string;

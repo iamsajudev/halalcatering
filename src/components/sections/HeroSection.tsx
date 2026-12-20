@@ -67,9 +67,9 @@ export function HeroSection({
 
     return (
         <section className="relative w-full overflow-hidden border-b border-border bg-[#eef2ef] text-[#17211b] transition-colors duration-300 dark:border-white/10 dark:bg-[#191d1b] dark:text-[#f2f5f3]">
-            <div className="grid min-h-[540px] grid-cols-1 lg:min-h-[640px] lg:grid-cols-12">
+            <div className="grid min-h-[200px] grid-cols-1 lg:min-h-[300px] lg:grid-cols-12">
                 {/* Left Editorial Column */}
-                <div className="flex flex-col justify-center px-6 py-14 sm:px-10 lg:col-span-6 lg:px-14 xl:px-20">
+                <div className="flex flex-col justify-center px-6 py-0 sm:px-10 lg:col-span-6 lg:px-14 xl:px-20">
                     <div className="mx-auto w-full max-w-xl">
                         <motion.div
                             initial={{ opacity: 0, y: 12 }}
@@ -85,7 +85,7 @@ export function HeroSection({
                             initial={{ opacity: 0, y: 18 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.55, delay: 0.08, ease: easeCurve }}
-                            className="mt-5 font-sans text-4xl font-semibold leading-[1.06] tracking-tight sm:text-5xl xl:text-[3.5rem]"
+                            className="mt-5 font-sans text-2xl font-semibold leading-[1.06] tracking-tight sm:text-4xl xl:text-[4.5rem]"
                         >
                             <span className="block">Your table.</span>
                             <span className="mt-1 block text-[#2d6a4f] dark:text-[#7cc49b]">
@@ -158,7 +158,7 @@ export function HeroSection({
                     initial={{ opacity: 0, scale: 1.03 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: 0.8, ease: easeCurve }}
-                    className="relative min-h-[360px] lg:col-span-6 lg:min-h-full"
+                    className="relative min-h-[240px] lg:col-span-6 lg:min-h-full"
                 >
                     <video
                         key={videoSrc}

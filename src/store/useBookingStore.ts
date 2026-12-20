@@ -18,6 +18,10 @@ const initialDraft: InquiryDraft = {
   eventDate: "",
   guestCount: 50,
   venue: "",
+  occasion: "",
+  budgetRange: "",
+  experience: "",
+  dietaryNotes: "",
   customerName: "",
   email: "",
   phone: "",
@@ -42,6 +46,19 @@ export const useBookingStore = create<BookingState>()(
         set((state) => ({ draft: { ...state.draft, ...patch } })),
       resetDraft: () => set({ draft: initialDraft }),
     }),
-    { name: "Halal-booking-draft" }
+    {
+      name: "Halal-booking-draft",
+      merge: (persistedState, currentState) => {
+        const persisted = persistedState as Partial<BookingState> | undefined;
+        return {
+          ...currentState,
+          ...persisted,
+          draft: {
+            ...initialDraft,
+            ...(persisted?.draft ?? {}),
+          },
+        };
+      },
+    }
   )
 );

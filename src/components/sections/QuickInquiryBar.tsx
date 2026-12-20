@@ -56,7 +56,7 @@ export function QuickInquiryBar({ className }: { className?: string }) {
         className
       )}
     >
-      <div className="mx-auto max-w-6xl">
+      <div className="mx-auto max-w-6xl py-14">
         <motion.form
           onSubmit={handleSubmit}
           initial={{ opacity: 0, y: 18 }}
@@ -96,7 +96,7 @@ export function QuickInquiryBar({ className }: { className?: string }) {
                   type="date"
                   value={dateValue}
                   onChange={(e) => setDateValue(e.target.value)}
-                  className="h-11 w-full rounded-2xl border border-[#18221c]/12 bg-[#f6f6f2] pl-10 pr-3 text-sm text-[#18221c] transition focus:border-[#243d32] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#131815] dark:text-[#eef3f0] dark:focus:border-[#7cc49b]"
+                  className="h-11 w-full rounded-2xl border border-[#18221c]/12 bg-[#f6f6f2] pl-10 pr-3 text-sm text-[#18221c] [color-scheme:light] transition focus:border-[#243d32] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#131815] dark:text-[#eef3f0] dark:[color-scheme:dark] dark:focus:border-[#7cc49b] dark:focus:bg-[#131815]"
                 />
               </div>
             </div>
@@ -115,11 +115,25 @@ export function QuickInquiryBar({ className }: { className?: string }) {
                   id="quick-inquiry-guests"
                   value={guestsValue}
                   onChange={(e) => setGuestsValue(e.target.value)}
-                  className="h-11 w-full appearance-none rounded-2xl border border-[#18221c]/12 bg-[#f6f6f2] pl-10 pr-9 text-sm text-[#18221c] transition focus:border-[#243d32] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#131815] dark:text-[#eef3f0] dark:focus:border-[#7cc49b]"
+                  className={cn(
+                    "h-11 w-full appearance-none rounded-2xl border border-[#18221c]/12 bg-[#f6f6f2] pl-10 pr-9 text-sm [color-scheme:light] transition focus:border-[#243d32] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#131815] dark:[color-scheme:dark] dark:focus:border-[#7cc49b] dark:focus:bg-[#131815]",
+                    guestsValue
+                      ? "text-[#18221c] dark:text-[#eef3f0]"
+                      : "text-[#7b8a81] dark:text-[#96a89e]"
+                  )}
                 >
-                  <option value="">How many guests?</option>
+                  <option
+                    value=""
+                    className="bg-white text-[#5c6d63] dark:bg-[#161c18] dark:text-[#96a89e]"
+                  >
+                    How many guests?
+                  </option>
                   {GUEST_PRESETS.map((preset) => (
-                    <option key={preset.value} value={preset.value}>
+                    <option
+                      key={preset.value}
+                      value={preset.value}
+                      className="bg-white text-[#18221c] dark:bg-[#161c18] dark:text-[#eef3f0]"
+                    >
                       {preset.label}
                     </option>
                   ))}
@@ -143,8 +157,8 @@ export function QuickInquiryBar({ className }: { className?: string }) {
                   type="text"
                   value={locationValue}
                   onChange={(e) => setLocationValue(e.target.value)}
-                  placeholder="Home, villa or venue"
-                  className="h-11 w-full rounded-2xl border border-[#18221c]/12 bg-[#f6f6f2] pl-10 pr-3 text-sm text-[#18221c] placeholder:text-[#7b8a81] transition focus:border-[#243d32] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#131815] dark:text-[#eef3f0] dark:placeholder:text-[#7f9187] dark:focus:border-[#7cc49b]"
+                  placeholder="Home, villa, venue"
+                  className="h-11 w-full rounded-2xl border border-[#18221c]/12 bg-[#f6f6f2] pl-10 pr-3 text-sm text-[#18221c] placeholder:text-[#7b8a81] transition focus:border-[#243d32] focus:bg-white focus:outline-none dark:border-white/12 dark:bg-[#131815] dark:text-[#eef3f0] dark:placeholder:text-[#7f9187] dark:focus:border-[#7cc49b] dark:focus:bg-[#131815]"
                 />
               </div>
             </div>
