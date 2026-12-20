@@ -1,76 +1,70 @@
 import type { FooterLinkItem, NavItem } from "@/types/hospitality";
 
 export const SITE_META = {
-    brand: "Halal",
-    announcement: "Now booking spring dinners, weddings & mobile bars",
-    location: "Charleston & the Lowcountry",
-    address: "214 King Street, Charleston, SC 29401",
-    phone: "(843) 555-0147",
-    email: "hello@Halal.com",
-    hours: "Tue - Sun, 10:00 AM - 8:00 PM",
+    brand: "HALAL CATERING",
+    tagline: "Editorial Private Dining & Event Catering",
+    address: "248 King Street, Charleston, SC 29401",
+    phoneDisplay: "(843) 555-0147",
+    phone: "tel:+18435550147",
+    email: "hello@halalcatering.com",
+    hours: "Tue–Sun, 10:00 AM – 9:00 PM",
     description:
-        "Private chefs, event catering and a mobile cocktail bar for dinners, weddings and celebrations across Charleston and the Lowcountry.",
-    tagline: "Crafted in Charleston, SC",
+        "Halal Catering is a premier private dining and event catering service, offering exquisite culinary experiences for discerning clients. ",
 };
-
 export const NAV_ITEMS: NavItem[] = [
     {
         label: "Home",
         href: "/",
+    },
+    {
+        label: "Menus",
+        href: "/menus",
         items: [
-            { label: "Main Landing", href: "/" },
-            { label: "Private Dining", href: "/services#private-dinners" },
+            { label: "Tasting Menus", href: "/menus#tasting" },
+            { label: "Sharing Tables", href: "/menus#sharing" },
+            { label: "Dietary & Halal", href: "/menus#dietary" },
         ],
     },
-    { label: "About", href: "/about" },
     {
         label: "Services",
         href: "/services",
         items: [
             { label: "Private Dinners", href: "/services#private-dinners" },
-            { label: "Event Catering", href: "/services#event-catering" },
-            { label: "Weddings", href: "/services#weddings" },
-            { label: "Mobile Cocktail Bar", href: "/services#mobile-bar" },
+            { label: "Weddings & Bars", href: "/services#weddings" },
+            { label: "Chef's Tables", href: "/services#chefs-table" },
         ],
     },
     {
-        label: "Pages",
-        href: "/menus",
-        items: [
-            { label: "Sample Menus", href: "/menus" },
-            { label: "Gallery", href: "/gallery" },
-            { label: "FAQ", href: "/about#faq" },
-        ],
+        label: "Events",
+        href: "/events",
     },
     {
-        label: "Journal",
-        href: "/gallery",
-        items: [
-            { label: "Seasonal Stories", href: "/gallery" },
-            { label: "Tasting Notes", href: "/menus" },
-        ],
+        label: "About",
+        href: "/about",
     },
-    { label: "Contact", href: "/contact" },
-];
-
-export const FOOTER_SERVICES: FooterLinkItem[] = [
-    { label: "Private Dinners", href: "/services#private-dinners" },
-    { label: "Event Catering", href: "/services#event-catering" },
-    { label: "Weddings", href: "/services#weddings" },
-    { label: "Mobile Cocktail Bar", href: "/services#mobile-bar" },
-    { label: "Sample Menus", href: "/menus" },
 ];
 
 export const FOOTER_COMPANY: FooterLinkItem[] = [
-    { label: "About Us", href: "/about" },
-    { label: "Our Team", href: "/about#team" },
-    { label: "Portfolio", href: "/gallery" },
-    { label: "Journal", href: "/gallery" },
-    { label: "FAQ", href: "/about#faq" },
+    { label: "Home", href: "/" },
+    { label: "Events", href: "/events" },
+    { label: "About", href: "/about" },
+    { label: "Request a Proposal", href: "/#proposal" },
+];
+
+export const FOOTER_SERVICES: FooterLinkItem[] = [
+    { label: "Menus", href: "/menus" },
+    { label: "Private Dinners", href: "/services#private-dinners" },
+    { label: "Weddings & Bars", href: "/services#weddings" },
+    { label: "Chef's Tables", href: "/services#chefs-table" },
 ];
 
 export const FOOTER_LEGAL: FooterLinkItem[] = [
-    { label: "Booking Terms", href: "/contact#terms" },
-    { label: "Gift a Dinner", href: "/contact#gift" },
-    { label: "Contact", href: "/contact" },
+    { label: "Privacy Policy", href: "/privacy" },
+    { label: "Terms of Service", href: "/terms" },
+    { label: "Halal & Dietary Standards", href: "/menus#dietary" },
+];
+
+export const FOOTER_LINKS: FooterLinkItem[] = [
+    ...FOOTER_COMPANY,
+    ...FOOTER_SERVICES,
 ];

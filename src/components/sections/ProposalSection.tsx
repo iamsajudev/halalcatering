@@ -4,14 +4,22 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
-import { motion } from "framer-motion";
 import {
+    AnimatePresence,
+    motion,
+    useReducedMotion,
+    type Variants,
+} from "framer-motion";
+import {
+    ArrowLeft,
+    ArrowRight,
     Check,
     ChevronDown,
     Clock,
     Mail,
     Phone,
     Sparkles,
+    Star,
     Utensils,
 } from "lucide-react";
 import {
@@ -56,10 +64,58 @@ const EXPERIENCES = [
     "Full-Service Event Catering",
 ];
 
+const STEPS = [
+    { id: 1, label: "Basics", hint: "Who & how to reach you" },
+    { id: 2, label: "Event", hint: "Date, place & occasion" },
+    { id: 3, label: "Details", hint: "Guests, budget & menu" },
+];
+
 function createReferenceCode(): string {
     const stamp = Date.now().toString(36).toUpperCase().slice(-5);
     return `SVR-${stamp}`;
 }
+
+const stepContentVariants: Variants = {
+    enter: (dir: number) => ({
+        opacity: 0,
+        x: dir > 0 ? 24 : -24,
+    }),
+    center: {
+        opacity: 1,
+        x: 0,
+        transition: { duration: 0.4, ease: easeCurve },
+    },
+    exit: (dir: number) => ({
+        opacity: 0,
+        x: dir > 0 ? -24 : 24,
+        transition: { duration: 0.25, ease: easeCurve },
+    }),
+};
+
+const listVariants: Variants = {
+    hidden: {},
+    show: {
+        transition: { staggerChildren: 0.08, delayChildren: 0.15 },
+    },
+};
+
+const listItemVariants: Variants = {
+    hidden: { opacity: 0, x: -12 },
+    show: {
+        opacity: 1,
+        x: 0,
+        transition: { duration: 0.45, ease: easeCurve },
+    },
+};
+
+const inputBase =
+    "h-12 w-full rounded-xl border border-[#18221c]/12 bg-white px-4 text-sm text-[#18221c] placeholder:text-[#8a978f] transition-all duration-200 focus:border-[#8b2e42] focus:shadow-[0_0_0_3px_rgba(139,46,66,0.12)] focus:outline-none dark:border-[#e7cfd5]/15 dark:bg-[#2a2224] dark:text-white dark:placeholder:text-[#9a8a8e] dark:focus:border-[#e7cfd5]/50 dark:focus:shadow-[0_0_0_3px_rgba(231,207,213,0.15)]";
+
+const selectBase =
+    "h-12 w-full appearance-none rounded-xl border border-[#18221c]/12 bg-white pl-4 pr-10 text-sm text-[#18221c] [color-scheme:light] transition-all duration-200 focus:border-[#8b2e42] focus:shadow-[0_0_0_3px_rgba(139,46,66,0.12)] focus:outline-none dark:border-[#e7cfd5]/15 dark:bg-[#2a2224] dark:text-white dark:[color-scheme:dark] dark:focus:border-[#e7cfd5]/50 dark:focus:shadow-[0_0_0_3px_rgba(231,207,213,0.15)]";
+
+const labelBase =
+    "block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#c4b4b8]";
 
 interface ProposalSectionProps {
     backgroundImage?: string;
@@ -74,11 +130,15 @@ export function ProposalSection({
     email = "hello@savrio.com",
     className,
 }: ProposalSectionProps) {
+    const prefersReducedMotion = useReducedMotion();
     const draft = useBookingStore((s) => s.draft);
     const updateDraft = useBookingStore((s) => s.updateDraft);
     const [submittedReference, setSubmittedReference] = useState<string | null>(
         null
     );
+
+    const [step, setStep] = useState(1);
+    const [direction, setDirection] = useState(1);
 
     const resolver = zodResolver(
         bookingProposalSchema
@@ -88,9 +148,12 @@ export function ProposalSection({
         register,
         handleSubmit,
         reset,
+        trigger,
+        watch,
         formState: { errors, isSubmitting },
     } = useForm<BookingProposalInput>({
         resolver,
+        mode: "onTouched",
         defaultValues: {
             name: draft.customerName || "",
             email: draft.email || "",
@@ -130,6 +193,33 @@ export function ProposalSection({
         reset,
     ]);
 
+    const watched = watch();
+    const step1Fields: (keyof BookingProposalInput)[] = ["name", "email"];
+    const step2Fields: (keyof BookingProposalInput)[] = [
+        "eventDate",
+        "venue",
+        "occasion",
+    ];
+    const step3Fields: (keyof BookingProposalInput)[] = [
+        "guestCount",
+        "budgetRange",
+        "experience",
+    ];
+
+    const goNext = async () => {
+        const fields =
+            step === 1 ? step1Fields : step === 2 ? step2Fields : [];
+        const valid = await trigger(fields);
+        if (!valid) return;
+        setDirection(1);
+        setStep((s) => Math.min(3, s + 1));
+    };
+
+    const goBack = () => {
+        setDirection(-1);
+        setStep((s) => Math.max(1, s - 1));
+    };
+
     const onSubmit = async (values: BookingProposalInput) => {
         updateDraft({
             customerName: values.name,
@@ -145,7 +235,10 @@ export function ProposalSection({
         });
         await new Promise((resolve) => setTimeout(resolve, 450));
         setSubmittedReference(createReferenceCode());
+        setStep(1);
     };
+
+    const progress = submittedReference ? 100 : ((step - 1) / 2) * 100 + 33;
 
     return (
         <section
@@ -156,19 +249,65 @@ export function ProposalSection({
                 className
             )}
         >
+            {/* Background image */}
             <Image
                 src={backgroundImage}
                 alt=""
                 fill
                 sizes="100vw"
-                className="object-cover object-center opacity-45"
-            />
-            <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#4d1824]/90 via-[#38141d]/85 to-[#220c12]/92"
+                className="object-cover object-center opacity-55"
             />
 
+            {/* Layered gradient overlay */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#4d1824]/85 via-[#38141d]/80 to-[#220c12]/90"
+            />
+
+            {/* Subtle noise grid */}
+            <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-[0.05]"
+                style={{
+                    backgroundImage:
+                        "linear-gradient(to right, rgba(255,255,255,1) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,1) 1px, transparent 1px)",
+                    backgroundSize: "64px 64px",
+                }}
+                animate={
+                    prefersReducedMotion
+                        ? undefined
+                        : { backgroundPosition: ["0px 0px", "64px 64px"] }
+                }
+                transition={{ duration: 30, repeat: Infinity, ease: "linear" }}
+            />
+
+            {/* Ambient glow orbs */}
+            <motion.div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                initial={{ opacity: 0 }}
+                whileInView={{ opacity: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 1.1, ease: easeCurve }}
+            >
+                {!prefersReducedMotion && (
+                    <>
+                        <motion.div
+                            className="absolute -left-24 top-1/4 h-80 w-80 rounded-full bg-[#e7cfd5]/8 blur-3xl"
+                            animate={{ y: [0, -18, 0] }}
+                            transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+                        />
+                        <motion.div
+                            className="absolute -right-20 bottom-1/4 h-96 w-96 rounded-full bg-[#c9485e]/10 blur-3xl"
+                            animate={{ y: [0, 16, 0] }}
+                            transition={{ duration: 20, repeat: Infinity, ease: "easeInOut" }}
+                        />
+                    </>
+                )}
+            </motion.div>
+
             <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8">
+                {/* LEFT COLUMN */}
                 <motion.div
                     initial={{ opacity: 0, y: 18 }}
                     whileInView={{ opacity: 1, y: 0 }}
@@ -176,324 +315,574 @@ export function ProposalSection({
                     transition={{ duration: 0.55, ease: easeCurve }}
                     className="lg:col-span-5"
                 >
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#e7cfd5]">
+                    <motion.p
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.45, delay: 0.05, ease: easeCurve }}
+                        className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[#e7cfd5]"
+                    >
                         Request a Proposal
-                    </p>
+                    </motion.p>
 
-                    <h2
+                    <motion.h2
                         id="proposal-heading"
+                        initial={{ opacity: 0, y: 14 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.55, delay: 0.1, ease: easeCurve }}
                         className="mt-3 font-sans text-4xl font-semibold leading-[1.06] tracking-tight text-white sm:text-5xl"
                     >
                         Tell us what you&apos;re celebrating.
-                    </h2>
+                    </motion.h2>
 
-                    <p className="mt-4 max-w-md text-sm leading-relaxed text-white/80">
+                    <motion.p
+                        initial={{ opacity: 0, y: 12 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.16, ease: easeCurve }}
+                        className="mt-4 max-w-md text-sm leading-relaxed text-white/80"
+                    >
                         Share the details of your evening and we will send a tailored menu
                         proposal, a clear quote and the next steps to hold your date.
-                    </p>
+                    </motion.p>
 
-                    <ul className="mt-7 space-y-3 text-sm text-white/90">
-                        <li className="flex items-center gap-3">
-                            <Clock className="h-4 w-4 text-[#e7cfd5]" />
+                    {/* Trust strip */}
+                    <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.5, delay: 0.2, ease: easeCurve }}
+                        className="mt-6 inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 backdrop-blur-sm"
+                    >
+                        <div className="flex items-center gap-0.5 text-[#e7cfd5]">
+                            {Array.from({ length: 5 }).map((_, i) => (
+                                <Star key={i} className="h-3 w-3 fill-current" />
+                            ))}
+                        </div>
+                        <span className="text-xs font-medium text-white/90">
+                            4.9 from 380 hosts
+                        </span>
+                    </motion.div>
+
+                    <motion.ul
+                        variants={listVariants}
+                        initial="hidden"
+                        whileInView="show"
+                        viewport={{ once: true, amount: 0.3 }}
+                        className="mt-7 space-y-3 text-sm text-white/90"
+                    >
+                        <motion.li variants={listItemVariants} className="flex items-center gap-3">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e7cfd5]/15 text-[#e7cfd5]">
+                                <Clock className="h-3.5 w-3.5" />
+                            </span>
                             <span>Reply within one business day</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <Utensils className="h-4 w-4 text-[#e7cfd5]" />
+                        </motion.li>
+                        <motion.li variants={listItemVariants} className="flex items-center gap-3">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e7cfd5]/15 text-[#e7cfd5]">
+                                <Utensils className="h-3.5 w-3.5" />
+                            </span>
                             <span>Menus written for your guests</span>
-                        </li>
-                        <li className="flex items-center gap-3">
-                            <Sparkles className="h-4 w-4 text-[#e7cfd5]" />
+                        </motion.li>
+                        <motion.li variants={listItemVariants} className="flex items-center gap-3">
+                            <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#e7cfd5]/15 text-[#e7cfd5]">
+                                <Sparkles className="h-3.5 w-3.5" />
+                            </span>
                             <span>Every dietary need handled</span>
-                        </li>
-                    </ul>
+                        </motion.li>
+                    </motion.ul>
 
-                    <div className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/15 pt-5 text-xs text-white/85">
-                        <a
+                    <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true }}
+                        transition={{ duration: 0.45, delay: 0.3, ease: easeCurve }}
+                        className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/15 pt-5 text-xs text-white/85"
+                    >
+                        <motion.a
                             href="tel:+18435550147"
-                            className="inline-flex items-center gap-1.5 hover:text-white"
+                            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                            transition={{ duration: 0.2, ease: easeCurve }}
+                            className="inline-flex items-center gap-1.5 transition hover:text-white"
                         >
                             <Phone className="h-3.5 w-3.5" />
                             <span>{phoneDisplay}</span>
-                        </a>
-                        <span aria-hidden="true">·</span>
-                        <a
+                        </motion.a>
+                        <span aria-hidden="true" className="text-white/30">·</span>
+                        <motion.a
                             href={`mailto:${email}`}
-                            className="inline-flex items-center gap-1.5 hover:text-white"
+                            whileHover={prefersReducedMotion ? undefined : { y: -1 }}
+                            transition={{ duration: 0.2, ease: easeCurve }}
+                            className="inline-flex items-center gap-1.5 transition hover:text-white"
                         >
                             <Mail className="h-3.5 w-3.5" />
                             <span>{email}</span>
-                        </a>
-                    </div>
+                        </motion.a>
+                    </motion.div>
                 </motion.div>
 
+                {/* RIGHT COLUMN — STEP FORM */}
                 <motion.div
                     initial={{ opacity: 0, y: 22 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.2 }}
-                    transition={{ duration: 0.55, delay: 0.08, ease: easeCurve }}
-                    className="lg:col-span-7"
+                    transition={{ duration: 0.6, delay: 0.12, ease: easeCurve }}
+                    className="relative lg:col-span-7"
                 >
-                    <div className="rounded-3xl border border-black/10 bg-[#f6f3eb] p-6 text-[#18221c] shadow-[0_28px_70px_rgba(0,0,0,0.45)] dark:border-white/10 dark:bg-[#19201c] dark:text-[#eef3f0] sm:p-8 lg:p-9">
+                    {/* Glow behind card */}
+                    {!prefersReducedMotion && (
+                        <motion.div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-4 rounded-[2rem] bg-[#c9485e]/15 blur-3xl"
+                            animate={{ opacity: [0.5, 0.8, 0.5] }}
+                            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                        />
+                    )}
+
+                    <div className="relative overflow-hidden rounded-3xl border border-[#e7cfd5]/15 bg-[#f6f3eb] p-6 text-[#18221c] shadow-[0_28px_70px_rgba(0,0,0,0.45)] dark:bg-[#1e1a1a] dark:text-[#eef3f0] sm:p-8 lg:p-9">
+                        {/* Border shimmer */}
+                        {!prefersReducedMotion && (
+                            <motion.div
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -inset-px rounded-3xl"
+                                style={{
+                                    background:
+                                        "linear-gradient(110deg, transparent 35%, rgba(231,207,213,0.18) 50%, transparent 65%)",
+                                    backgroundSize: "200% 100%",
+                                }}
+                                animate={{ backgroundPosition: ["-120% 0%", "220% 0%"] }}
+                                transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
+                            />
+                        )}
+
+                        {/* Corner accent */}
+                        <div
+                            aria-hidden="true"
+                            className="pointer-events-none absolute right-6 top-6 h-10 w-10 rounded-full border border-[#e7cfd5]/20"
+                        />
+
                         {submittedReference ? (
-                            <div className="py-8 text-center">
-                                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-[#243d32] text-white dark:bg-[#2f5241]">
-                                    <Check className="h-6 w-6" />
-                                </div>
+                            <div className="relative py-8 text-center">
+                                <motion.div
+                                    className="relative mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[#4a1824] text-white dark:bg-[#8b2e42]"
+                                    initial={{ scale: 0.6, opacity: 0 }}
+                                    animate={{ scale: 1, opacity: 1 }}
+                                    transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                                >
+                                    <Check className="h-7 w-7" />
+                                    {!prefersReducedMotion && (
+                                        <motion.span
+                                            aria-hidden="true"
+                                            className="absolute inset-0 rounded-full border-2 border-[#8b2e42]"
+                                            animate={{ scale: [1, 1.6], opacity: [0.6, 0] }}
+                                            transition={{
+                                                duration: 1.8,
+                                                repeat: Infinity,
+                                                ease: "easeOut",
+                                            }}
+                                        />
+                                    )}
+                                </motion.div>
                                 <h3 className="mt-4 font-serif text-3xl font-medium text-[#17211b] dark:text-white">
                                     Proposal request received
                                 </h3>
                                 <p className="mt-2 text-sm text-[#54645b] dark:text-[#a6b2ab]">
                                     Reference{" "}
-                                    <span className="font-mono font-semibold text-[#17211b] dark:text-white">
+                                    <span className="font-mono font-semibold text-[#8b2e42] dark:text-[#e7cfd5]">
                                         {submittedReference}
                                     </span>
                                     . Our culinary coordinator will reply within one business day.
                                 </p>
-                                <button
+                                <motion.button
                                     type="button"
+                                    whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                                    whileTap={{ scale: 0.97 }}
                                     onClick={() => {
                                         setSubmittedReference(null);
                                         reset();
                                     }}
-                                    className="mt-6 inline-flex items-center justify-center rounded-full bg-[#4a1824] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#361019]"
+                                    className="mt-6 inline-flex items-center justify-center rounded-full bg-[#4a1824] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#361019] dark:bg-[#8b2e42] dark:hover:bg-[#a13a52]"
                                 >
                                     Send Another Inquiry
-                                </button>
+                                </motion.button>
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit(onSubmit)} noValidate>
-                                <h3 className="font-sans text-xl font-semibold tracking-tight text-[#17211b] dark:text-white">
-                                    Your event details
-                                </h3>
-                                <p className="mt-1 text-xs text-[#64736a] dark:text-[#98a89f]">
-                                    Takes about two minutes. Nothing is booked until you approve
-                                    the menu.
-                                </p>
-
-                                <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+                            <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative">
+                                {/* Header */}
+                                <div className="flex items-start justify-between gap-4">
                                     <div>
-                                        <label
-                                            htmlFor="proposal-name"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Name
-                                        </label>
-                                        <input
-                                            id="proposal-name"
-                                            type="text"
-                                            placeholder="Your name"
-                                            {...register("name")}
-                                            className="mt-1.5 h-11 w-full rounded-xl border border-[#18221c]/12 bg-white px-3.5 text-sm text-[#18221c] placeholder:text-[#8a978f] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:placeholder:text-[#78887f]"
-                                        />
-                                        {errors.name && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.name.message}
-                                            </p>
-                                        )}
+                                        <h3 className="font-sans text-xl font-semibold tracking-tight text-[#17211b] dark:text-white">
+                                            Your event details
+                                        </h3>
+                                        <p className="mt-1 text-xs text-[#64736a] dark:text-[#98a89f]">
+                                            Takes about two minutes. Nothing is booked until you
+                                            approve the menu.
+                                        </p>
                                     </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-email"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Email
-                                        </label>
-                                        <input
-                                            id="proposal-email"
-                                            type="email"
-                                            placeholder="you@email.com"
-                                            {...register("email")}
-                                            className="mt-1.5 h-11 w-full rounded-xl border border-[#18221c]/12 bg-white px-3.5 text-sm text-[#18221c] placeholder:text-[#8a978f] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:placeholder:text-[#78887f]"
-                                        />
-                                        {errors.email && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.email.message}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-date"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Event Date
-                                        </label>
-                                        <input
-                                            id="proposal-date"
-                                            type="date"
-                                            {...register("eventDate")}
-                                            className="mt-1.5 h-11 w-full rounded-xl border border-[#18221c]/12 bg-white px-3.5 text-sm text-[#18221c] [color-scheme:light] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:[color-scheme:dark]"
-                                        />
-                                        {errors.eventDate && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.eventDate.message}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-venue"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Location
-                                        </label>
-                                        <input
-                                            id="proposal-venue"
-                                            type="text"
-                                            placeholder="Home, villa or venue"
-                                            {...register("venue")}
-                                            className="mt-1.5 h-11 w-full rounded-xl border border-[#18221c]/12 bg-white px-3.5 text-sm text-[#18221c] placeholder:text-[#8a978f] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:placeholder:text-[#78887f]"
-                                        />
-                                        {errors.venue && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.venue.message}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-occasion"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Occasion
-                                        </label>
-                                        <div className="relative mt-1.5">
-                                            <select
-                                                id="proposal-occasion"
-                                                {...register("occasion")}
-                                                className="h-11 w-full appearance-none rounded-xl border border-[#18221c]/12 bg-white pl-3.5 pr-9 text-sm text-[#18221c] [color-scheme:light] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:[color-scheme:dark]"
-                                            >
-                                                <option value="">Choose an occasion</option>
-                                                {OCCASIONS.map((occ) => (
-                                                    <option key={occ} value={occ}>
-                                                        {occ}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a]" />
-                                        </div>
-                                        {errors.occasion && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.occasion.message}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-guests"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Guest Count
-                                        </label>
-                                        <div className="relative mt-1.5">
-                                            <select
-                                                id="proposal-guests"
-                                                {...register("guestCount", { valueAsNumber: true })}
-                                                className="h-11 w-full appearance-none rounded-xl border border-[#18221c]/12 bg-white pl-3.5 pr-9 text-sm text-[#18221c] [color-scheme:light] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:[color-scheme:dark]"
-                                            >
-                                                {GUEST_OPTIONS.map((opt) => (
-                                                    <option key={opt.value} value={opt.value}>
-                                                        {opt.label}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a]" />
-                                        </div>
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-budget"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Budget Range
-                                        </label>
-                                        <div className="relative mt-1.5">
-                                            <select
-                                                id="proposal-budget"
-                                                {...register("budgetRange")}
-                                                className="h-11 w-full appearance-none rounded-xl border border-[#18221c]/12 bg-white pl-3.5 pr-9 text-sm text-[#18221c] [color-scheme:light] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:[color-scheme:dark]"
-                                            >
-                                                <option value="">Approximate budget</option>
-                                                {BUDGET_RANGES.map((range) => (
-                                                    <option key={range} value={range}>
-                                                        {range}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a]" />
-                                        </div>
-                                        {errors.budgetRange && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.budgetRange.message}
-                                            </p>
-                                        )}
-                                    </div>
-
-                                    <div>
-                                        <label
-                                            htmlFor="proposal-experience"
-                                            className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                        >
-                                            Preferred Dining Experience
-                                        </label>
-                                        <div className="relative mt-1.5">
-                                            <select
-                                                id="proposal-experience"
-                                                {...register("experience")}
-                                                className="h-11 w-full appearance-none rounded-xl border border-[#18221c]/12 bg-white pl-3.5 pr-9 text-sm text-[#18221c] [color-scheme:light] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:[color-scheme:dark]"
-                                            >
-                                                <option value="">Choose an experience</option>
-                                                {EXPERIENCES.map((exp) => (
-                                                    <option key={exp} value={exp}>
-                                                        {exp}
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a]" />
-                                        </div>
-                                        {errors.experience && (
-                                            <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
-                                                {errors.experience.message}
-                                            </p>
-                                        )}
-                                    </div>
+                                    <span className="shrink-0 rounded-full border border-[#18221c]/12 bg-white px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#53665b] dark:border-[#e7cfd5]/20 dark:bg-[#2a2224] dark:text-[#c4b4b8]">
+                                        Step {step} of 3
+                                    </span>
                                 </div>
 
-                                <div className="mt-4">
-                                    <label
-                                        htmlFor="proposal-dietary"
-                                        className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-[#53665b] dark:text-[#8fa397]"
-                                    >
-                                        Dietary Requests &amp; Additional Details
-                                    </label>
-                                    <textarea
-                                        id="proposal-dietary"
-                                        rows={4}
-                                        placeholder="Allergies, dietary needs, the mood of the evening, anything we should know"
-                                        {...register("dietaryNotes")}
-                                        className="mt-1.5 w-full rounded-xl border border-[#18221c]/12 bg-white p-3.5 text-sm text-[#18221c] placeholder:text-[#8a978f] focus:border-[#4a1824] focus:outline-none dark:border-white/12 dark:bg-[#121714] dark:text-white dark:placeholder:text-[#78887f]"
+                                {/* Progress bar */}
+                                <div className="mt-5 h-1.5 w-full overflow-hidden rounded-full bg-[#18221c]/8 dark:bg-white/10">
+                                    <motion.div
+                                        className="h-full rounded-full bg-gradient-to-r from-[#4a1824] to-[#8b2e42] dark:from-[#8b2e42] dark:to-[#c9485e]"
+                                        animate={{ width: `${progress}%` }}
+                                        transition={{ duration: 0.45, ease: easeCurve }}
                                     />
                                 </div>
 
-                                <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                                    <p className="text-[11px] leading-snug text-[#64736a] dark:text-[#98a89f]">
-                                        We reply within one business day with a tailored menu
-                                        proposal. Dates are confirmed once availability is checked.
-                                    </p>
+                                {/* Step indicators */}
+                                <div className="mt-4 flex items-center gap-2">
+                                    {STEPS.map((s) => {
+                                        const isDone = step > s.id;
+                                        const isActive = step === s.id;
+                                        return (
+                                            <button
+                                                key={s.id}
+                                                type="button"
+                                                onClick={() => {
+                                                    if (s.id < step) {
+                                                        setDirection(-1);
+                                                        setStep(s.id);
+                                                    }
+                                                }}
+                                                className={cn(
+                                                    "flex flex-1 items-center gap-2 rounded-lg px-2 py-1.5 text-left transition",
+                                                    isActive && "bg-[#4a1824]/8 dark:bg-[#8b2e42]/20",
+                                                    s.id < step && "cursor-pointer hover:bg-[#18221c]/5 dark:hover:bg-white/5"
+                                                )}
+                                            >
+                                                <span
+                                                    className={cn(
+                                                        "flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[10px] font-semibold transition-colors",
+                                                        isDone
+                                                            ? "bg-[#4a1824] text-white dark:bg-[#8b2e42]"
+                                                            : isActive
+                                                            ? "bg-[#4a1824] text-white dark:bg-[#8b2e42]"
+                                                            : "bg-[#18221c]/10 text-[#53665b] dark:bg-white/10 dark:text-[#c4b4b8]"
+                                                    )}
+                                                >
+                                                    {isDone ? (
+                                                        <Check className="h-3 w-3" />
+                                                    ) : (
+                                                        `0${s.id}`
+                                                    )}
+                                                </span>
+                                                <span className="hidden min-w-0 sm:block">
+                                                    <span
+                                                        className={cn(
+                                                            "block truncate text-xs font-semibold",
+                                                            isActive || isDone
+                                                                ? "text-[#17211b] dark:text-white"
+                                                                : "text-[#64736a] dark:text-[#98a89f]"
+                                                        )}
+                                                    >
+                                                        {s.label}
+                                                    </span>
+                                                </span>
+                                            </button>
+                                        );
+                                    })}
+                                </div>
 
-                                    <button
-                                        type="submit"
-                                        disabled={isSubmitting}
-                                        className="inline-flex shrink-0 items-center justify-center rounded-xl bg-[#4a1824] px-5 py-3 text-xs font-semibold text-white shadow-sm transition hover:bg-[#361019] disabled:opacity-60 dark:bg-[#6e2436] dark:hover:bg-[#822c41]"
-                                    >
-                                        {isSubmitting ? "Sending..." : "Request a Dining Proposal"}
-                                    </button>
+                                {/* Animated step content */}
+                                <div className="relative mt-6 min-h-[280px]">
+                                    <AnimatePresence mode="wait" custom={direction}>
+                                        {step === 1 && (
+                                            <motion.div
+                                                key="step-1"
+                                                custom={direction}
+                                                variants={stepContentVariants}
+                                                initial="enter"
+                                                animate="center"
+                                                exit="exit"
+                                                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                                            >
+                                                <div className="sm:col-span-2">
+                                                    <label htmlFor="proposal-name" className={labelBase}>
+                                                        Name
+                                                    </label>
+                                                    <input
+                                                        id="proposal-name"
+                                                        type="text"
+                                                        placeholder="Your name"
+                                                        {...register("name")}
+                                                        className={cn(inputBase, "mt-1.5")}
+                                                    />
+                                                    {errors.name && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.name.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="sm:col-span-2">
+                                                    <label htmlFor="proposal-email" className={labelBase}>
+                                                        Email
+                                                    </label>
+                                                    <input
+                                                        id="proposal-email"
+                                                        type="email"
+                                                        placeholder="you@email.com"
+                                                        {...register("email")}
+                                                        className={cn(inputBase, "mt-1.5")}
+                                                    />
+                                                    {errors.email && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.email.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="sm:col-span-2 rounded-xl border border-dashed border-[#18221c]/15 bg-white/60 p-4 text-xs text-[#64736a] dark:border-[#e7cfd5]/20 dark:bg-white/[0.03] dark:text-[#c4b4b8]">
+                                                    We only use these to send your proposal and
+                                                    coordinate the evening. No newsletters, no
+                                                    sharing.
+                                                </div>
+                                            </motion.div>
+                                        )}
+
+                                        {step === 2 && (
+                                            <motion.div
+                                                key="step-2"
+                                                custom={direction}
+                                                variants={stepContentVariants}
+                                                initial="enter"
+                                                animate="center"
+                                                exit="exit"
+                                                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                                            >
+                                                <div>
+                                                    <label htmlFor="proposal-date" className={labelBase}>
+                                                        Event Date
+                                                    </label>
+                                                    <input
+                                                        id="proposal-date"
+                                                        type="date"
+                                                        {...register("eventDate")}
+                                                        className={cn(inputBase, "mt-1.5 [color-scheme:light] dark:[color-scheme:dark]")}
+                                                    />
+                                                    {errors.eventDate && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.eventDate.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div>
+                                                    <label htmlFor="proposal-venue" className={labelBase}>
+                                                        Location
+                                                    </label>
+                                                    <input
+                                                        id="proposal-venue"
+                                                        type="text"
+                                                        placeholder="Home, villa or venue"
+                                                        {...register("venue")}
+                                                        className={cn(inputBase, "mt-1.5")}
+                                                    />
+                                                    {errors.venue && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.venue.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="sm:col-span-2">
+                                                    <label htmlFor="proposal-occasion" className={labelBase}>
+                                                        Occasion
+                                                    </label>
+                                                    <div className="relative mt-1.5">
+                                                        <select
+                                                            id="proposal-occasion"
+                                                            {...register("occasion")}
+                                                            className={selectBase}
+                                                        >
+                                                            <option value="">Choose an occasion</option>
+                                                            {OCCASIONS.map((occ) => (
+                                                                <option key={occ} value={occ}>
+                                                                    {occ}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a] dark:text-[#c4b4b8]" />
+                                                    </div>
+                                                    {errors.occasion && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.occasion.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+                                            </motion.div>
+                                        )}
+
+                                        {step === 3 && (
+                                            <motion.div
+                                                key="step-3"
+                                                custom={direction}
+                                                variants={stepContentVariants}
+                                                initial="enter"
+                                                animate="center"
+                                                exit="exit"
+                                                className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+                                            >
+                                                <div>
+                                                    <label htmlFor="proposal-guests" className={labelBase}>
+                                                        Guest Count
+                                                    </label>
+                                                    <div className="relative mt-1.5">
+                                                        <select
+                                                            id="proposal-guests"
+                                                            {...register("guestCount", { valueAsNumber: true })}
+                                                            className={selectBase}
+                                                        >
+                                                            {GUEST_OPTIONS.map((opt) => (
+                                                                <option key={opt.value} value={opt.value}>
+                                                                    {opt.label}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a] dark:text-[#c4b4b8]" />
+                                                    </div>
+                                                </div>
+
+                                                <div>
+                                                    <label htmlFor="proposal-budget" className={labelBase}>
+                                                        Budget Range
+                                                    </label>
+                                                    <div className="relative mt-1.5">
+                                                        <select
+                                                            id="proposal-budget"
+                                                            {...register("budgetRange")}
+                                                            className={selectBase}
+                                                        >
+                                                            <option value="">Approximate budget</option>
+                                                            {BUDGET_RANGES.map((range) => (
+                                                                <option key={range} value={range}>
+                                                                    {range}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a] dark:text-[#c4b4b8]" />
+                                                    </div>
+                                                    {errors.budgetRange && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.budgetRange.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="sm:col-span-2">
+                                                    <label htmlFor="proposal-experience" className={labelBase}>
+                                                        Preferred Dining Experience
+                                                    </label>
+                                                    <div className="relative mt-1.5">
+                                                        <select
+                                                            id="proposal-experience"
+                                                            {...register("experience")}
+                                                            className={selectBase}
+                                                        >
+                                                            <option value="">Choose an experience</option>
+                                                            {EXPERIENCES.map((exp) => (
+                                                                <option key={exp} value={exp}>
+                                                                    {exp}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                        <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#64736a] dark:text-[#c4b4b8]" />
+                                                    </div>
+                                                    {errors.experience && (
+                                                        <p className="mt-1 text-xs text-[#9b2c2c] dark:text-[#f59e9e]">
+                                                            {errors.experience.message}
+                                                        </p>
+                                                    )}
+                                                </div>
+
+                                                <div className="sm:col-span-2">
+                                                    <label htmlFor="proposal-dietary" className={labelBase}>
+                                                        Dietary Requests &amp; Additional Details
+                                                    </label>
+                                                    <textarea
+                                                        id="proposal-dietary"
+                                                        rows={3}
+                                                        placeholder="Allergies, dietary needs, the mood of the evening, anything we should know"
+                                                        {...register("dietaryNotes")}
+                                                        className={cn(inputBase, "mt-1.5 h-auto py-3")}
+                                                    />
+                                                </div>
+                                            </motion.div>
+                                        )}
+                                    </AnimatePresence>
+                                </div>
+
+                                {/* Footer actions */}
+                                <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#18221c]/10 pt-5 dark:border-white/10">
+                                    {step > 1 ? (
+                                        <motion.button
+                                            type="button"
+                                            onClick={goBack}
+                                            whileHover={prefersReducedMotion ? undefined : { x: -2 }}
+                                            whileTap={{ scale: 0.97 }}
+                                            className="inline-flex items-center gap-1.5 rounded-full border border-[#18221c]/15 bg-white px-4 py-2.5 text-xs font-semibold text-[#18221c] transition hover:bg-[#18221c]/5 dark:border-white/15 dark:bg-[#2a2224] dark:text-white dark:hover:bg-white/10"
+                                        >
+                                            <ArrowLeft className="h-3.5 w-3.5" />
+                                            Back
+                                        </motion.button>
+                                    ) : (
+                                        <p className="text-[11px] leading-snug text-[#64736a] dark:text-[#98a89f]">
+                                            Takes about two minutes. Nothing is booked.
+                                        </p>
+                                    )}
+
+                                    {step < 3 ? (
+                                        <motion.button
+                                            type="button"
+                                            onClick={goNext}
+                                            whileHover={prefersReducedMotion ? undefined : { y: -2 }}
+                                            whileTap={{ scale: 0.97 }}
+                                            className="group/btn relative inline-flex items-center gap-2 overflow-hidden rounded-full bg-[#4a1824] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_8px_24px_-8px_rgba(74,24,36,0.7)] transition hover:bg-[#361019] dark:bg-[#8b2e42] dark:hover:bg-[#a13a52]"
+                                        >
+                                            <span className="relative z-10">Continue</span>
+                                            <ArrowRight className="relative z-10 h-3.5 w-3.5 transition-transform group-hover/btn:translate-x-0.5" />
+                                            {!prefersReducedMotion && (
+                                                <motion.span
+                                                    aria-hidden="true"
+                                                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                                                    initial={{ x: "-120%" }}
+                                                    whileHover={{ x: "120%" }}
+                                                    transition={{ duration: 0.7, ease: "easeInOut" }}
+                                                />
+                                            )}
+                                        </motion.button>
+                                    ) : (
+                                        <motion.button
+                                            type="submit"
+                                            disabled={isSubmitting}
+                                            whileHover={
+                                                prefersReducedMotion || isSubmitting
+                                                    ? undefined
+                                                    : { y: -2 }
+                                            }
+                                            whileTap={{ scale: 0.97 }}
+                                            className="group/btn relative inline-flex shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#4a1824] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_8px_24px_-8px_rgba(74,24,36,0.7)] transition hover:bg-[#361019] disabled:opacity-60 dark:bg-[#8b2e42] dark:hover:bg-[#a13a52] dark:shadow-[0_8px_24px_-8px_rgba(139,46,66,0.7)]"
+                                        >
+                                            <span className="relative z-10">
+                                                {isSubmitting
+                                                    ? "Sending..."
+                                                    : "Request a Dining Proposal"}
+                                            </span>
+                                            {!prefersReducedMotion && !isSubmitting && (
+                                                <motion.span
+                                                    aria-hidden="true"
+                                                    className="absolute inset-0 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+                                                    initial={{ x: "-120%" }}
+                                                    whileHover={{ x: "120%" }}
+                                                    transition={{ duration: 0.7, ease: "easeInOut" }}
+                                                />
+                                            )}
+                                        </motion.button>
+                                    )}
                                 </div>
                             </form>
                         )}
