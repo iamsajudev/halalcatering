@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
@@ -44,7 +45,16 @@ export default function RootLayout({
       </head>
       <body className="flex min-h-screen flex-col bg-bg text-ink antialiased">
         <ThemeProvider>
-          <Header />
+          <Suspense
+            fallback={
+              <div
+                className="h-[116px] w-full border-b border-border/50 bg-bg/95"
+                aria-hidden="true"
+              />
+            }
+          >
+            <Header />
+          </Suspense>
           <MobileNav />
           <main className="flex-1">{children}</main>
           <Footer />
