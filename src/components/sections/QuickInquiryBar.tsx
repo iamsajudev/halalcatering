@@ -30,7 +30,7 @@ export function QuickInquiryBar({ className }: { className?: string }) {
   const eventDate = useBookingStore((s) => s.draft.eventDate);
   const guestCount = useBookingStore((s) => s.draft.guestCount);
   const venue = useBookingStore((s) => s.draft.venue);
-  const setDraft = useBookingStore((s) => s.setDraft);
+  const updateDraft = useBookingStore((s) => s.updateDraft);
 
   const [dateValue, setDateValue] = useState(eventDate || "");
   const [guestsValue, setGuestsValue] = useState<string>(
@@ -40,7 +40,7 @@ export function QuickInquiryBar({ className }: { className?: string }) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    setDraft({
+    updateDraft({
       eventDate: dateValue,
       guestCount: guestsValue ? Number(guestsValue) : 12,
       venue: locationValue.trim(),
