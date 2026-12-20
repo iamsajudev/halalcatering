@@ -8,6 +8,8 @@ export const SITE_META = {
     phone: "tel:+18435550147",
     email: "hello@halalcatering.com",
     hours: "Tue–Sun, 10:00 AM – 9:00 PM",
+    announcement: "Now accepting reservations for private dinners and events. Book your experience today!",
+    location: "Charleston, SC",
     description:
         "Halal Catering is a premier private dining and event catering service, offering exquisite culinary experiences for discerning clients. ",
 };
