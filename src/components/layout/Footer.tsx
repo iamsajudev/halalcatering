@@ -145,7 +145,7 @@ export function Footer() {
               viewport={{ once: true, amount: 0.2 }}
               className="mt-5 space-y-3 text-sm"
             >
-              {FOOTER_SERVICES.map((item) => (
+              {FOOTER_SERVICES.slice(0, 6).map((item) => (
                 <motion.li key={item.label} variants={listItemVariants}>
                   <Link
                     href={item.href}
@@ -345,7 +345,13 @@ export function Footer() {
             <Link href="https://flixzaglobal.com/" target="_blank" rel="noopener noreferrer"
               className="ml-1 font-semibold text-[#28362e] transition-colors hover:text-[#18241d] focus-visible:outline-none 
               focus-visible:underline dark:text-[#d3dad5] dark:hover:text-white">
-              <img className="ml-2 w-[52]" src="/images/dev-logo.png" alt="" />
+              <Image
+                className="ml-2"
+                src="/images/dev-logo.png"
+                alt="Flixa Global"
+                width={52}
+                height={52}
+              />
             </Link>
           </p>
           <div className="flex flex-wrap items-center gap-6">

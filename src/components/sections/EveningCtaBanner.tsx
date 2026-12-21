@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import { useUiStore } from "@/store/useUiStore";
 import { cn } from "@/lib/cn";
+import Link from "next/link";
 
 const easeCurve = [0.22, 1, 0.36, 1] as const;
 
@@ -76,22 +77,21 @@ export function EveningCtaBanner({
                     transition={{ duration: 0.5, delay: 0.08, ease: easeCurve }}
                     className="flex flex-wrap items-center gap-3.5"
                 >
-                    <button
-                        type="button"
+                    <Link href={"/contact"}
                         onClick={() => setBookingDrawerOpen(true)}
                         className="group inline-flex items-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-medium text-[#18261e] shadow-sm transition hover:bg-[#e8f0ea] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white dark:bg-[#d8e6dc] dark:hover:bg-white"
                     >
                         <span>Plan Your Dinner</span>
                         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </button>
+                    </Link>
 
-                    <a
+                    <Link 
                         href={phoneHref}
                         className="group inline-flex items-center gap-2 rounded-full border border-white/25 bg-[#244434]/80 px-6 py-3.5 text-sm font-medium text-white backdrop-blur-xs transition hover:border-white/50 hover:bg-[#1f3b2d] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
                     >
                         <span>Call {phoneDisplay}</span>
                         <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </a>
+                    </Link>
                 </motion.div>
             </div>
         </section>

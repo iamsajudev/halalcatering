@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, ChevronDown, Menu, Search, X } from "lucide-react";
+import { MENU_CATEGORIES } from "@/data/menus";
 import { NAV_ITEMS, SITE_META } from "@/data/navigation";
 import { useUiStore } from "@/store/useUiStore";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/cn";
 import TopBar from "./TopBar";
 
 const easeCurve = [0.22, 1, 0.36, 1] as const;
-
+const MotionLink = motion.create(Link);
 function normalizeHref(href: string) {
   if (!href) return "/";
   return href.startsWith("/") ? href : `/${href}`;
@@ -34,7 +35,6 @@ export function Header() {
 
   const mobileNavOpen = useUiStore((s) => s.mobileNavOpen);
   const setMobileNavOpen = useUiStore((s) => s.setMobileNavOpen);
-  const setBookingDrawerOpen = useUiStore((s) => s.setBookingDrawerOpen);
   const searchOpen = useUiStore((s) => s.searchOpen);
   const setSearchOpen = useUiStore((s) => s.setSearchOpen);
 
@@ -60,6 +60,12 @@ export function Header() {
     setHoveredNav(null);
     setMobileNavOpen(false);
   };
+
+  const categoryMenuItems = MENU_CATEGORIES.map((category) => ({
+    label: category.title,
+    href: category.href,
+    meta: `${category.index} · ${category.itemCountLabel}`,
+  }));
 
   return (
     <header className="w-full">
@@ -119,10 +125,18 @@ export function Header() {
             {NAV_ITEMS.map((item) => {
               const safeHref = normalizeHref(item.href);
               const isHome = safeHref === "/" || item.label.toLowerCase() === "home";
-              const hasSub = !isHome && Boolean(item.items?.length);
+              const isMenus = item.label.toLowerCase() === "menus";
+              const dropdownItems = isMenus
+                ? categoryMenuItems
+                : item.items?.map((sub) => ({
+                  label: sub.label,
+                  href: sub.href,
+                  meta: undefined,
+                }));
+              const hasSub = !isHome && Boolean(dropdownItems?.length);
 
               const isSubActive = Boolean(
-                item.items?.some((sub) => {
+                dropdownItems?.some((sub) => {
                   const subPath = normalizeHref(sub.href).split("#")[0] || "/";
                   return pathname === subPath || pathname.startsWith(`${subPath}/`);
                 })
@@ -132,8 +146,8 @@ export function Header() {
               const isActive = isHome
                 ? pathname === "/"
                 : pathname === itemPath ||
-                  pathname.startsWith(`${itemPath}/`) ||
-                  isSubActive;
+                pathname.startsWith(`${itemPath}/`) ||
+                isSubActive;
 
               const isOpen = openDropdown === item.label;
               const isHovered = hoveredNav === item.label;
@@ -224,8 +238,24 @@ export function Header() {
                         transition={{ duration: 0.18, ease: easeCurve }}
                         className="absolute left-0 top-full pt-3"
                       >
-                        <div className="w-56 overflow-hidden rounded-2xl border border-border/80 bg-surface/95 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#161b18]/95 dark:shadow-black/50">
-                          {item.items?.map((sub) => {
+                        <div
+                          className={cn(
+                            "overflow-hidden rounded-2xl border border-border/80 bg-surface/95 p-1.5 shadow-xl shadow-black/10 backdrop-blur-xl dark:border-white/10 dark:bg-[#161b18]/95 dark:shadow-black/50",
+                            isMenus ? "w-72" : "w-56"
+                          )}
+                        >
+                          {isMenus && (
+                            <Link
+                              href={safeHref}
+                              onClick={closeMenus}
+                              className="mb-1 flex items-center justify-between rounded-xl border-b border-border/60 px-3.5 py-2 text-xs font-semibold uppercase tracking-[0.14em] text-[#243d32] transition hover:bg-surface-muted dark:border-white/10 dark:text-[#7cc49b] dark:hover:bg-white/[0.08]"
+                            >
+                              <span>All Categories</span>
+                              <ArrowUpRight className="h-3.5 w-3.5" />
+                            </Link>
+                          )}
+
+                          {dropdownItems?.map((sub) => {
                             const subHref = normalizeHref(sub.href);
                             const subPath = subHref.split("#")[0] || "/";
                             const isSubItemActive =
@@ -239,14 +269,21 @@ export function Header() {
                                 aria-current={isSubItemActive ? "page" : undefined}
                                 onClick={closeMenus}
                                 className={cn(
-                                  "group flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm transition-all hover:bg-surface-muted hover:pl-4 hover:text-ink dark:hover:bg-white/[0.08]",
+                                  "group flex items-center justify-between gap-2 rounded-xl px-3.5 py-2.5 text-sm transition-all hover:bg-surface-muted hover:pl-4 hover:text-ink dark:hover:bg-white/[0.08]",
                                   isSubItemActive
                                     ? "bg-[#243d32]/10 font-medium text-ink dark:bg-[#7cc49b]/15"
                                     : "text-ink/80"
                                 )}
                               >
-                                <span>{sub.label}</span>
-                                <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-70" />
+                                <span className="truncate">{sub.label}</span>
+                                <span className="flex shrink-0 items-center gap-1.5">
+                                  {sub.meta && (
+                                    <span className="text-[10px] font-medium text-ink/55 dark:text-[#8fa397]">
+                                      {sub.meta}
+                                    </span>
+                                  )}
+                                  <ArrowUpRight className="h-3.5 w-3.5 opacity-0 transition-all duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-70" />
+                                </span>
                               </Link>
                             );
                           })}
@@ -279,16 +316,18 @@ export function Header() {
 
             <ThemeToggle className="border-border/70 bg-surface/70 dark:border-white/10 dark:bg-white/[0.04]" />
 
-            <motion.button
-              type="button"
+
+
+            <MotionLink
+              href="/contact"
+              onClick={closeMenus}
               whileHover={{ y: -1 }}
               whileTap={{ scale: 0.97 }}
-              onClick={() => setBookingDrawerOpen(true)}
               className="group hidden items-center gap-2 rounded-full bg-[#243d32] px-5 py-2.5 text-sm font-medium text-[#f4f7f5] shadow-sm shadow-[#243d32]/25 ring-1 ring-white/10 transition hover:bg-[#1a2e25] dark:bg-[#315946] dark:hover:bg-[#3d6d56] sm:inline-flex"
             >
               <span>Plan Your Dinner</span>
               <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </motion.button>
+            </MotionLink>
 
             <motion.button
               type="button"
@@ -333,7 +372,7 @@ export function Header() {
                     autoFocus
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
-                    placeholder="Search menus, weddings, mobile bar, tasting..."
+                    placeholder="Search categories, platters, lunch, desserts..."
                     className="w-full bg-transparent text-sm text-ink placeholder:text-ink-muted focus:outline-none"
                   />
                   {query && (

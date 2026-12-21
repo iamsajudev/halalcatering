@@ -149,7 +149,6 @@ export function ProposalSection({
         handleSubmit,
         reset,
         trigger,
-        watch,
         formState: { errors, isSubmitting },
     } = useForm<BookingProposalInput>({
         resolver,
@@ -193,17 +192,11 @@ export function ProposalSection({
         reset,
     ]);
 
-    const watched = watch();
     const step1Fields: (keyof BookingProposalInput)[] = ["name", "email"];
     const step2Fields: (keyof BookingProposalInput)[] = [
         "eventDate",
         "venue",
         "occasion",
-    ];
-    const step3Fields: (keyof BookingProposalInput)[] = [
-        "guestCount",
-        "budgetRange",
-        "experience",
     ];
 
     const goNext = async () => {

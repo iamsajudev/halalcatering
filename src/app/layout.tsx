@@ -23,14 +23,6 @@ export const metadata: Metadata = {
   description: "Next.js + TypeScript + Zustand + Tailwind hospitality clone.",
 };
 
-const themeInitScript = `
-  try {
-    var t = localStorage.getItem("Halal-theme");
-    var d = t === "dark" || ((t === "system" || !t) && matchMedia("(prefers-color-scheme: dark)").matches);
-    document.documentElement.classList.toggle("dark", d);
-  } catch (e) {}
-`;
-
 export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
@@ -40,9 +32,6 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${serif.variable} ${sans.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-      </head>
       <body className="flex min-h-screen flex-col bg-bg text-ink antialiased">
         <ThemeProvider>
           <Suspense

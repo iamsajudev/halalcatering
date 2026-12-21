@@ -1,4 +1,4 @@
-import { MENU_COLLECTIONS } from "@/data/menus";
+import { MENU_CATEGORIES } from "@/data/menus";
 import { SERVICE_PACKAGES } from "@/data/services";
 import type { FooterLinkItem, NavItem } from "@/types/hospitality";
 
@@ -20,9 +20,9 @@ export const SITE_META = {
         "Halal Catering is a premier private dining and event catering service, offering exquisite culinary experiences for discerning clients.",
 };
 
-const MENU_NAV_ITEMS: NavItem[] = MENU_COLLECTIONS.map((collection) => ({
-    label: collection.title,
-    href: collection.slug ? `/menus/${collection.slug}` : `/menus/${collection.id}`,
+export const MENU_NAV_ITEMS: NavItem[] = MENU_CATEGORIES.map((category) => ({
+    label: category.title,
+    href: `/menus/${category.slug}`,
 }));
 
 const SERVICE_NAV_ITEMS: NavItem[] = SERVICE_PACKAGES.map((pkg) => ({
@@ -36,6 +36,7 @@ export const NAV_ITEMS: NavItem[] = [
     { label: "Services", href: "/services", items: SERVICE_NAV_ITEMS },
     { label: "Events", href: "/events" },
     { label: "About", href: "/about" },
+    { label: "Contact", href: "/contact" },
 ];
 
 export const FOOTER_COMPANY: FooterLinkItem[] = [
@@ -43,6 +44,8 @@ export const FOOTER_COMPANY: FooterLinkItem[] = [
     { label: "Events", href: "/events" },
     { label: "About", href: "/about" },
     { label: "Request a Proposal", href: "/#proposal" },
+    { label: "Faq", href: "/faq" },
+    { label: "Refund Policy", href: "/refund-policy" },
 ];
 
 export const FOOTER_SERVICES: FooterLinkItem[] = [

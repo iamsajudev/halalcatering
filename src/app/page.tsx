@@ -4,15 +4,26 @@ import { DiningExperiencesSection } from "@/components/sections/DiningExperience
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { HeroSection } from "@/components/sections/HeroSection";
 import { HowItWorksSection } from "@/components/sections/HowItWorksSection";
-import { MeetTheChefSection } from "@/components/sections/MeetTheChefSection";
 import { MomentsSliderSection } from "@/components/sections/MomentsSliderSection";
-import { OccasionsSection } from "@/components/sections/OccasionsSection";
+import {
+  OccasionsSection,
+  type OccasionCard,
+} from "@/components/sections/OccasionsSection";
 import { ProposalSection } from "@/components/sections/ProposalSection";
 import { QuickInquiryBar } from "@/components/sections/QuickInquiryBar";
 import { RecentEventsSection } from "@/components/sections/RecentEventsSection";
-import { SampleMenusSection } from "@/components/sections/SampleMenusSection";
+import { SimpleMenusSection } from "@/components/sections/SampleMenusSection";
 import { TeamSection } from "@/components/sections/TeamSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
+import { SERVICE_PACKAGES } from "@/data/services";
+
+const serviceOccasions: OccasionCard[] = SERVICE_PACKAGES.map((pkg) => ({
+  id: pkg.slug,
+  title: pkg.title,
+  subtitle: `${pkg.startingPrice} · ${pkg.guestRange}`,
+  image: pkg.imageSrc,
+  href: pkg.href ?? `/services/${pkg.slug}`,
+}));
 
 export default function HomePage() {
   return (
@@ -23,14 +34,13 @@ export default function HomePage() {
       />
       <QuickInquiryBar />
       <DiningExperiencesSection />
-      <MeetTheChefSection />
       <AboutSection />
-      <SampleMenusSection />
+      <SimpleMenusSection />
       <MomentsSliderSection durationSeconds={60} />
       <RecentEventsSection />
       <HowItWorksSection />
       <BrandSliderSection durationSeconds={65} />
-      <OccasionsSection />
+      <OccasionsSection occasions={serviceOccasions} />
       <TestimonialsSection />
       <TeamSection />
       <ProposalSection />

@@ -2,8 +2,9 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
+import { SERVICE_PACKAGES } from "@/data/services";
 import { cn } from "@/lib/cn";
 
 const easeCurve = [0.22, 1, 0.36, 1] as const;
@@ -16,36 +17,13 @@ export interface OccasionCard {
   href: string;
 }
 
-const DEFAULT_OCCASIONS: OccasionCard[] = [
-  {
-    id: "private-dinner",
-    title: "Private Dinner",
-    subtitle: "Dinners & Date Nights",
-    image: "/images/occasions/private-dinner.jpg",
-    href: "/services#private-dinners",
-  },
-  {
-    id: "cocktail-lounges",
-    title: "Cocktail Lounges",
-    subtitle: "Aperitifs & Late Pours",
-    image: "/images/occasions/cocktail-lounges.jpg",
-    href: "/services#cocktail-bars",
-  },
-  {
-    id: "weddings",
-    title: "Weddings",
-    subtitle: "Rehearsals & Receptions",
-    image: "/images/occasions/weddings.jpg",
-    href: "/services#weddings",
-  },
-  {
-    id: "celebrations",
-    title: "Celebrations",
-    subtitle: "Birthdays & Holidays",
-    image: "/images/occasions/celebrations.jpg",
-    href: "/services#event-catering",
-  },
-];
+const DEFAULT_OCCASIONS: OccasionCard[] = SERVICE_PACKAGES.map((pkg) => ({
+  id: pkg.slug,
+  title: pkg.title,
+  subtitle: pkg.guestRange,
+  image: pkg.imageSrc,
+  href: pkg.href ?? `/services/${pkg.slug}`,
+}));
 
 interface OccasionsSectionProps {
   occasions?: OccasionCard[];
@@ -56,21 +34,32 @@ export function OccasionsSection({
   occasions = DEFAULT_OCCASIONS,
   className,
 }: OccasionsSectionProps) {
+  const prefersReducedMotion = useReducedMotion();
+
+  if (occasions.length === 0) return null;
+
+  const gridColsClass =
+    occasions.length === 3
+      ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+      : occasions.length === 2
+        ? "grid-cols-1 sm:grid-cols-2"
+        : "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4";
+
   return (
     <section
       id="occasions"
       aria-labelledby="occasions-heading"
       className={cn(
-        "w-full border-b border-border bg-[#f6f5f0] py-16 text-[#18221c] transition-colors duration-300 dark:border-white/10 dark:bg-[#131815] dark:text-[#eef3f0] sm:py-20 lg:py-28",
+        "relative z-0 w-full border-b border-border bg-[#f6f5f0] py-16 text-[#18221c] transition-colors duration-300 dark:border-white/10 dark:bg-[#131815] dark:text-[#eef3f0] sm:py-20 lg:py-28",
         className
       )}
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 ">
         {/* Centered Header */}
         <motion.div
-          initial={{ opacity: 0, y: 18 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.5, ease: easeCurve }}
           className="mx-auto max-w-2xl text-center"
         >
@@ -81,29 +70,29 @@ export function OccasionsSection({
 
           <h2
             id="occasions-heading"
-            className="mt-4 font-sans text-3xl font-semibold tracking-tight text-[#17211b] sm:text-4xl lg:text-[2.75rem] dark:text-white"
+            className="mt-4 font-sans text-3xl font-semibold tracking-tight text-[#17211b] dark:text-white sm:text-4xl lg:text-[2.75rem]"
           >
             A menu for every{" "}
             <span className="font-serif font-medium">occasion</span>
           </h2>
 
-          <p className="mt-3 text-sm leading-relaxed text-[#54645b] sm:text-base dark:text-[#a6b2ab]">
+          <p className="mt-3 text-sm leading-relaxed text-[#54645b] dark:text-[#a6b2ab] sm:text-base">
             From candlelit dinners for two to company celebrations — menus and
             service designed around the moment.
           </p>
         </motion.div>
 
-        {/* 4-Column Occasion Cards */}
-        <div className="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/* Occasion Cards */}
+        <div className={cn("mt-12 grid gap-5 justify-center", gridColsClass)}>
           {occasions.map((item, idx) => (
             <motion.article
               key={item.id}
-              initial={{ opacity: 0, y: 22 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 22 }}
               whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
+              viewport={{ once: true, amount: "some" }}
               transition={{
                 duration: 0.5,
-                delay: idx * 0.07,
+                delay: prefersReducedMotion ? 0 : idx * 0.07,
                 ease: easeCurve,
               }}
               className="group relative aspect-[3/4] overflow-hidden rounded-2xl border border-[#18221c]/10 bg-[#141a16] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_20px_40px_rgba(16,22,19,0.22)] dark:border-white/10 dark:hover:shadow-[0_20px_40px_rgba(0,0,0,0.5)]"
@@ -116,7 +105,7 @@ export function OccasionsSection({
                   src={item.image}
                   alt={item.title}
                   fill
-                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                 />
 
@@ -138,9 +127,9 @@ export function OccasionsSection({
 
         {/* Centered CTA */}
         <motion.div
-          initial={{ opacity: 0, y: 14 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 14 }}
           whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.6 }}
+          viewport={{ once: true, amount: "some" }}
           transition={{ duration: 0.45, delay: 0.15, ease: easeCurve }}
           className="mt-10 flex justify-center"
         >
