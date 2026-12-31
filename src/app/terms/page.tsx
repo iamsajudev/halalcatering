@@ -7,13 +7,17 @@ import {
   TERMS_META,
   TERMS_SECTIONS,
 } from "@/data/terms";
-import { fetchPage } from "@/lib/api";
+import { buildPageMetadata, fetchPage } from "@/lib/api";
 
-export const metadata: Metadata = {
-  title: "Terms of Service | Halal Catering & Hospitality",
-  description:
-    "Review website usage terms, proposal and booking conditions, venue responsibilities, and allergen disclosures.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("terms");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "Terms of Service",
+    description:
+      "Review website usage terms, proposal and booking conditions, venue responsibilities, and allergen disclosures.",
+  });
+}
 
 async function TermsContent() {
   const pageData = await fetchPage("terms");

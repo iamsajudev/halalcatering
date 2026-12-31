@@ -125,7 +125,7 @@ export const DEFAULT_MENU_CATEGORIES: MenuCategoryItem[] = [
     itemCountLabel: "30+ items",
     description: "Plant-forward compositions, cold-pressed greens, and ancient grains.",
     href: "/menus/vegetarian-healthy",
-    image: "/images/category/Vegetarian & Healthy.jpg",
+    image: "/images/category/vegetarian-healthy.jpg",
     icon: "vegetarian",
   },
   {

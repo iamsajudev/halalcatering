@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import type {
   CateringProduct,
   MenuCategory,
@@ -223,7 +224,14 @@ export interface ApiPartnerBrand {
   logo_url: string | null;
 }
 
+export interface ApiPageSeo {
+  meta_title?: string | null;
+  meta_description?: string | null;
+  og_image_url?: string | null;
+}
+
 export interface ApiHomeData {
+  seo?: ApiPageSeo;
   cms_sections: Record<string, ApiCmsSection>;
   categories: ApiCateringCategory[];
   products: ApiCateringItem[];
@@ -238,6 +246,7 @@ export interface ApiHomeData {
 
 export interface ApiPageData {
   slug: string;
+  seo?: ApiPageSeo;
   cms_sections: Record<string, ApiCmsSection>;
   faqs?: ApiFaq[];
   events?: ApiCmsEvent[];
@@ -625,6 +634,29 @@ export function mapApiServiceToStorefront(
     included: pkg.included ?? [],
     ctaLabel: pkg.cta_label || "Request Proposal",
     ctaHref: pkg.cta_href || "/#proposal",
+  };
+}
+
+export function buildPageMetadata(
+  seo: ApiPageSeo | null | undefined,
+  fallback: {
+    title: string;
+    description: string;
+    ogImage?: string | null;
+  }
+): Metadata {
+  const title = seo?.meta_title?.trim() || fallback.title;
+  const description = seo?.meta_description?.trim() || fallback.description;
+  const ogImage = seo?.og_image_url?.trim() || fallback.ogImage || undefined;
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      ...(ogImage ? { images: [{ url: ogImage }] } : {}),
+    },
   };
 }
 

@@ -123,7 +123,7 @@ export const MENU_CATEGORIES: MenuCategory[] = [
         itemCountLabel: "30+ items",
         description: "Plant-forward compositions, cold-pressed greens, and ancient grains.",
         href: "/menus/vegetarian-healthy",
-        image: "/images/category/Vegetarian & Healthy.jpg",
+        image: "/images/category/vegetarian-healthy.jpg",
         icon: "vegetarian",
     },
     {
@@ -214,7 +214,7 @@ export const CATERING_PRODUCTS: CateringProduct[] = [
         serves: "Min. 8 guests",
         tag: "Plant-Based",
         dietaryTags: ["Vegan", "Gluten-free"],
-        image: "/images/category/Vegetarian & Healthy.jpg",
+        image: "/images/category/vegetarian-healthy.jpg",
         href: "/products/roasted-beet-grain-bowl",
     },
     {

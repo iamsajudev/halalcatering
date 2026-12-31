@@ -7,13 +7,17 @@ import {
   REFUND_POLICY_META,
   REFUND_POLICY_SECTIONS,
 } from "@/data/refund-policy";
-import { fetchPage } from "@/lib/api";
+import { buildPageMetadata, fetchPage } from "@/lib/api";
 
-export const metadata: Metadata = {
-  title: "Refund Policy | Halal Catering & Hospitality",
-  description:
-    "Review deposits, cancellation windows, headcount lock rules, rescheduling credits, and claim timelines.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("refund-policy");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "Refund Policy",
+    description:
+      "Review deposits, cancellation windows, headcount lock rules, rescheduling credits, and claim timelines.",
+  });
+}
 
 async function RefundContent() {
   const pageData = await fetchPage("refund-policy");

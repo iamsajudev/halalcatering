@@ -1,13 +1,26 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { MenusCatalog } from "@/components/sections/MenusCatalog";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import {
+  buildPageMetadata,
   fetchMenuCategories,
+  fetchPage,
   fetchProducts,
   mapApiCategoryToStorefront,
   mapApiItemToStorefront,
 } from "@/lib/api";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("menus");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "Menus & Pairings",
+    description:
+      "Browse certified Halal catering menus, seasonal platters, appetizers, desserts, and beverage pairings.",
+  });
+}
 
 async function MenusCatalogContent() {
   const [apiCategories, apiProducts] = await Promise.all([

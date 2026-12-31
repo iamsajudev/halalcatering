@@ -4,13 +4,17 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { FaqSection } from "@/components/sections/FaqSection";
 import { FAQ_ITEMS } from "@/data/faq";
-import { fetchPage } from "@/lib/api";
+import { buildPageMetadata, fetchPage } from "@/lib/api";
 
-export const metadata: Metadata = {
-  title: "FAQ | Halal Catering & Hospitality",
-  description:
-    "Answers on Halal certification, dietary accommodations, booking lead times, deposits, and service formats.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("faq");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "FAQ",
+    description:
+      "Answers on Halal certification, dietary accommodations, booking lead times, deposits, and service formats.",
+  });
+}
 
 async function FaqContent() {
   const pageData = await fetchPage("faq");

@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { BrandSliderSection } from "@/components/sections/BrandSliderSection";
 import { DiningExperiencesSection } from "@/components/sections/DiningExperiencesSection";
@@ -18,10 +19,20 @@ import { TeamSection } from "@/components/sections/TeamSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { SERVICE_PACKAGES } from "@/data/services";
 import {
+  buildPageMetadata,
   fetchBootstrap,
   fetchHome,
   mapApiServiceToStorefront,
 } from "@/lib/api";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const homeData = await fetchHome();
+  return buildPageMetadata(homeData?.seo, {
+    title: "Halal Catering — Catering & Hospitality",
+    description:
+      "Certified Halal private dining, wedding banquets, and executive catering in Charleston & the Lowcountry.",
+  });
+}
 
 async function HomeContent() {
   const [homeData, bootstrap] = await Promise.all([

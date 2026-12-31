@@ -7,13 +7,17 @@ import {
   PRIVACY_POLICY_META,
   PRIVACY_POLICY_SECTIONS,
 } from "@/data/privacy-policy";
-import { fetchPage } from "@/lib/api";
+import { buildPageMetadata, fetchPage } from "@/lib/api";
 
-export const metadata: Metadata = {
-  title: "Privacy Policy | Halal Catering & Hospitality",
-  description:
-    "Learn how inquiry details, dietary preferences, cookies, and analytics are handled and how to submit privacy requests.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("privacy");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "Privacy Policy",
+    description:
+      "Learn how inquiry details, dietary preferences, cookies, and analytics are handled and how to submit privacy requests.",
+  });
+}
 
 async function PrivacyContent() {
   const pageData = await fetchPage("privacy");

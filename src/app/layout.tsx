@@ -21,11 +21,47 @@ const sans = Plus_Jakarta_Sans({
   variable: "--font-sans",
 });
 
-export const metadata: Metadata = {
-  title: "Halal Catering — Catering & Hospitality",
-  description:
-    "Certified Halal private dining, wedding banquets, and executive catering in Charleston & the Lowcountry.",
-};
+const DEFAULT_TITLE = "Halal Catering — Catering & Hospitality";
+const DEFAULT_DESCRIPTION =
+  "Certified Halal private dining, wedding banquets, and executive catering in Charleston & the Lowcountry.";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const bootstrap = await fetchBootstrap();
+  const brand = bootstrap?.site?.brand?.trim() || "Halal Catering";
+  const metaTitle =
+    bootstrap?.seo_defaults?.meta_title?.trim() || DEFAULT_TITLE;
+  const description =
+    bootstrap?.seo_defaults?.meta_description?.trim() || DEFAULT_DESCRIPTION;
+  const keywordsRaw = bootstrap?.seo_defaults?.meta_keywords?.trim() || "";
+  const keywords = keywordsRaw
+    ? keywordsRaw
+        .split(",")
+        .map((k) => k.trim())
+        .filter(Boolean)
+    : undefined;
+  const faviconUrl = bootstrap?.site?.favicon_url?.trim() || undefined;
+  const ogImageUrl = bootstrap?.seo_defaults?.og_image_url?.trim() || undefined;
+
+  return {
+    title: {
+      default: metaTitle,
+      template: `%s | ${brand}`,
+    },
+    description,
+    keywords,
+    icons: faviconUrl
+      ? {
+          icon: faviconUrl,
+          apple: faviconUrl,
+        }
+      : undefined,
+    openGraph: {
+      title: metaTitle,
+      description,
+      ...(ogImageUrl ? { images: [{ url: ogImageUrl }] } : {}),
+    },
+  };
+}
 
 async function ShellWithBootstrap({
   children,

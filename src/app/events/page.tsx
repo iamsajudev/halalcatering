@@ -1,8 +1,19 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { EventsSection } from "@/components/sections/EventsSection";
-import { fetchPage } from "@/lib/api";
+import { buildPageMetadata, fetchPage } from "@/lib/api";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("events");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "Events & Occasions",
+    description:
+      "Explore recent weddings, executive summits, and private gatherings catered with certified Halal menus.",
+  });
+}
 
 async function EventsContent() {
   const pageData = await fetchPage("events");

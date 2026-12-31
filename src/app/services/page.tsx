@@ -1,11 +1,27 @@
 import { Suspense } from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Check, ShieldCheck, Users } from "lucide-react";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { SERVICE_PACKAGES } from "@/data/services";
-import { fetchServices, mapApiServiceToStorefront } from "@/lib/api";
+import {
+  buildPageMetadata,
+  fetchPage,
+  fetchServices,
+  mapApiServiceToStorefront,
+} from "@/lib/api";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const pageData = await fetchPage("services");
+  const seo = pageData && pageData !== "not_found" ? pageData.seo : undefined;
+  return buildPageMetadata(seo, {
+    title: "Catering & Chef Services",
+    description:
+      "Full-service banquets, executive drop-offs, and private chef progressions prepared with certified Halal standards.",
+  });
+}
 
 async function ServicesListContent() {
   const apiData = await fetchServices();
