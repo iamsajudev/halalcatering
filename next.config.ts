@@ -9,6 +9,11 @@ type RemotePattern = {
 
 const remotePatterns: RemotePattern[] = [
   {
+    protocol: "https",
+    hostname: "admin.halalcatering.us",
+    pathname: "/storage/**",
+  },
+  {
     protocol: "http",
     hostname: "127.0.0.1",
     port: "8000",

@@ -32,11 +32,13 @@ const cardVariants: Variants = {
 
 interface SimpleMenusSectionProps {
     products?: CateringProduct[];
+    categories?: { id: string; slug: string; title: string }[];
     className?: string;
 }
 
 export function SimpleMenusSection({
     products = CATERING_PRODUCTS,
+    categories = MENU_CATEGORIES,
     className,
 }: SimpleMenusSectionProps) {
     const prefersReducedMotion = useReducedMotion();
@@ -98,7 +100,7 @@ export function SimpleMenusSection({
                     >
                         All Products
                     </button>
-                    {MENU_CATEGORIES.map((category) => (
+                    {categories.map((category) => (
                         <button
                             key={category.id}
                             type="button"

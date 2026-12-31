@@ -30,8 +30,8 @@ const DEFAULT_EVENTS: RecentEventItem[] = [
   {
     id: "rooftop-launch",
     category: "Weddings & Bars",
-    title: "Rooftop Launch Cocktail Party",
-    subtitle: "Passed bites & craft pours above King Street",
+    title: "Rooftop Launch Mocktail Reception",
+    subtitle: "Passed bites & craft mocktails above King Street",
     image: "/images/services/2.jpg",
     href: "/events#rooftop-launch",
   },
@@ -46,7 +46,7 @@ const DEFAULT_EVENTS: RecentEventItem[] = [
   {
     id: "garden-wedding",
     category: "Weddings & Bars",
-    title: "Garden Wedding Cocktail Hour & Bar",
+    title: "Garden Wedding Reception & Beverage Bar",
     subtitle: "Live-oak lawn reception for 140 guests",
     image: "/images/services/4.jpg",
     href: "/events#garden-wedding",

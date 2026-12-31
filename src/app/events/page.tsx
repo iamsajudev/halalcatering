@@ -3,7 +3,15 @@ import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { EventsSection } from "@/components/sections/EventsSection";
-import { buildPageMetadata, fetchPage } from "@/lib/api";
+import {
+  buildPageMetadata,
+  fetchBootstrap,
+  fetchMenuCategories,
+  fetchPage,
+  fetchServices,
+  mapApiCategoryToStorefront,
+  mapApiServiceToStorefront,
+} from "@/lib/api";
 
 export async function generateMetadata(): Promise<Metadata> {
   const pageData = await fetchPage("events");
@@ -16,7 +24,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 async function EventsContent() {
-  const pageData = await fetchPage("events");
+  const [pageData, apiCategories, apiServices, bootstrap] = await Promise.all([
+    fetchPage("events"),
+    fetchMenuCategories(),
+    fetchServices(),
+    fetchBootstrap(),
+  ]);
   const headerContent =
     pageData && pageData !== "not_found"
       ? (pageData.cms_sections?.header?.content as
@@ -28,6 +41,15 @@ async function EventsContent() {
             }
           | undefined)
       : undefined;
+
+  const categories = apiCategories?.length
+    ? apiCategories.map(mapApiCategoryToStorefront)
+    : undefined;
+  const packages = apiServices?.packages?.length
+    ? apiServices.packages.map(mapApiServiceToStorefront)
+    : undefined;
+  const phoneDisplay = bootstrap?.site.phone_display || "(843) 555-0147";
+  const phoneHref = bootstrap?.site.phone_href || "tel:+18435550147";
 
   return (
     <div className="bg-bg text-ink">
@@ -51,9 +73,9 @@ async function EventsContent() {
         imageAlt="Event catering spread"
       />
 
-      <EventsSection />
+      <EventsSection categories={categories} packages={packages} />
 
-      <EveningCtaBanner />
+      <EveningCtaBanner phoneDisplay={phoneDisplay} phoneHref={phoneHref} />
     </div>
   );
 }

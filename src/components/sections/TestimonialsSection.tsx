@@ -24,7 +24,7 @@ const DEFAULT_TESTIMONIALS: GuestTestimonial[] = [
         name: "Marcus Chen",
         role: "Events Lead, Harbor & Vine",
         quote:
-            "Amara's team wrote a cocktail menu around our product launch and poured for 180 guests without a single queue. Three people asked for their card before the night was over.",
+            "Amara's team wrote a mocktail menu around our product launch and poured for 180 guests without a single queue. Three people asked for their card before the night was over.",
         avatar: "/images/testimonial-1.jpg",
         rating: 5,
     },
@@ -33,7 +33,7 @@ const DEFAULT_TESTIMONIALS: GuestTestimonial[] = [
         name: "Elena Rostova",
         role: "Bride, Wild Dunes Resort",
         quote:
-            "From the first tasting to the last plate cleared, every detail was considered. Our wedding dinner and cocktail hour ran on time and tasted like nothing our guests had eaten at a wedding before.",
+            "From the first tasting to the last plate cleared, every detail was considered. Our wedding dinner and mocktail reception ran on time and tasted like nothing our guests had eaten at a wedding before.",
         avatar: "/images/testimonial-2-BRS8aNI2.jpg",
         rating: 5,
         featured: true,
@@ -43,7 +43,7 @@ const DEFAULT_TESTIMONIALS: GuestTestimonial[] = [
         name: "Kathrine Katija",
         role: "Anniversary dinner, Mount Pleasant",
         quote:
-            "Chef Julien planned seven courses around our wine cellar and our guests' allergies. Service was calm and invisible, and the kitchen was cleaner when they left than when they arrived.",
+            "Chef Julien planned seven courses around our private tasting and our guests' allergies. Service was calm and invisible, and the kitchen was cleaner when they left than when they arrived.",
         avatar: "/images/testimonial-3-1.jpg",
         rating: 5,
     },

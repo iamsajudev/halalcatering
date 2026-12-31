@@ -22,7 +22,7 @@ const easeCurve = [0.22, 1, 0.36, 1] as const;
 
 const HIGHLIGHTS = [
   "Seasonal Tasting Menus",
-  "Wine & Cocktail Pairings",
+  "Artisanal Mocktail & Tea Pairings",
   "Table Service & Full Clean-Up",
 ];
 

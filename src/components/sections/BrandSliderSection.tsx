@@ -172,7 +172,7 @@ export function BrandSliderSection({
         <div
           className="flex w-max items-center gap-14 px-6 sm:gap-20"
           style={{
-            animation: `savrio-brand-marquee ${durationSeconds}s linear infinite`,
+            animation: `halal-brand-marquee ${durationSeconds}s linear infinite`,
             animationPlayState: paused ? "paused" : "running",
           }}
         >
@@ -214,7 +214,7 @@ export function BrandSliderSection({
       </motion.div>
 
       <style jsx>{`
-        @keyframes savrio-brand-marquee {
+        @keyframes halal-brand-marquee {
           0% {
             transform: translate3d(0, 0, 0);
           }
@@ -224,7 +224,7 @@ export function BrandSliderSection({
         }
 
         @media (prefers-reduced-motion: reduce) {
-          div[style*="savrio-brand-marquee"] {
+          div[style*="halal-brand-marquee"] {
             animation: none !important;
           }
         }

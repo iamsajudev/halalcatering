@@ -64,7 +64,7 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
             "Architectural reception feasts, live carving stations, and sculptural mobile mocktail & espresso bars.",
         guestRange: "80 – 450 guests",
         startingPrice: "From $185 / guest",
-        imageSrc: "/images/services/Weddings & Bars.jpg",
+        imageSrc: "/images/services/weddings-bars.jpg",
         imageAlt: "Grand wedding reception dining hall with floral runners",
         highlights: [
             "Welcome reception canapés & live hearth stations",
@@ -89,7 +89,7 @@ export const SERVICE_PACKAGES: ServicePackage[] = [
             "Front-row counter service where courses are finished over open flame, charcoal, and wood smoke before your guests.",
         guestRange: "8 – 24 guests",
         startingPrice: "From $210 / guest",
-        imageSrc: "/images/services/Chef's Tables.jpg",
+        imageSrc: "/images/services/chefs-tables.jpg",
         imageAlt: "Chef finishing a plated course at an intimate counter",
         highlights: [
             "Live storytelling and ingredient provenance notes",

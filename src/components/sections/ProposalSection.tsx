@@ -116,6 +116,7 @@ const labelBase =
 interface ProposalSectionProps {
     backgroundImage?: string;
     phoneDisplay?: string;
+    phoneHref?: string;
     email?: string;
     className?: string;
 }
@@ -123,6 +124,7 @@ interface ProposalSectionProps {
 export function ProposalSection({
     backgroundImage = "/images/pageheader.jpg",
     phoneDisplay = "(843) 555-0147",
+    phoneHref = "tel:+18435550147",
     email = "hello@halalcatering.us",
     className,
 }: ProposalSectionProps) {
@@ -431,7 +433,7 @@ export function ProposalSection({
                         className="mt-7 flex flex-wrap items-center gap-4 border-t border-white/15 pt-5 text-xs text-white/85"
                     >
                         <motion.a
-                            href="tel:+18435550147"
+                            href={phoneHref}
                             whileHover={prefersReducedMotion ? undefined : { y: -1 }}
                             transition={{ duration: 0.2, ease: easeCurve }}
                             className="inline-flex items-center gap-1.5 transition hover:text-white"

@@ -77,6 +77,32 @@ export function Footer() {
   const logoMain = siteData?.site.logo_main_url || "/images/logo/logo-main.png";
   const logoWhite = siteData?.site.logo_white_url || "/images/logo/logo-white.png";
   const footerBg = siteData?.site.footer_bg_url || "/images/fooer-bg.webp";
+  const footerCopyright =
+    siteData?.site.footer_copyright?.trim() ||
+    `© ${COPYRIGHT_YEAR} ${brand}. All rights reserved.`;
+  const apiSocials = siteData?.site.social_links?.filter((s) => s.url?.trim());
+  const socialItems =
+    apiSocials && apiSocials.length > 0
+      ? apiSocials.map((s) => {
+          const p = s.platform.toLowerCase();
+          const icon =
+            p === "instagram" ? (
+              <InstagramGlyph />
+            ) : p === "facebook" ? (
+              <FacebookGlyph />
+            ) : p === "pinterest" ? (
+              <span className="text-xs font-semibold">P</span>
+            ) : (
+              <span className="text-xs font-semibold">♪</span>
+            );
+          return {
+            href: s.url,
+            label: s.label || s.platform,
+            icon,
+            external: /^https?:\/\//i.test(s.url),
+          };
+        })
+      : socials.map((s) => ({ ...s, external: false }));
   const footerServices = siteData?.navigation.footer_services?.length
     ? siteData.navigation.footer_services
     : FOOTER_SERVICES;
@@ -293,7 +319,7 @@ export function Footer() {
                 <span>{hours}</span>
               </motion.li>
               <div className="flex items-center gap-2.5 mt-10">
-                {socials.map((s) => (
+                {socialItems.map((s) => (
                   <motion.div
                     key={s.label}
                     whileHover={prefersReducedMotion ? undefined : { y: -3, scale: 1.08 }}
@@ -303,6 +329,9 @@ export function Footer() {
                     <Link
                       href={s.href}
                       aria-label={s.label}
+                      {...(s.external
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
                       className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#18241d]/18 text-[#28362e] transition-colors hover:border-[#243d32] hover:bg-[#243d32] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2f5241] dark:border-white/15 dark:text-[#c8d1cb] dark:hover:border-white/40 dark:hover:bg-white/10 dark:hover:text-white"
                     >
                       {s.icon}
@@ -364,7 +393,7 @@ export function Footer() {
           className="flex flex-col items-center justify-between gap-4 border-t border-[#18241d]/12 py-5 text-xs text-[#5e6e65] dark:border-white/10 dark:text-[#8d9a92] sm:flex-row"
         >
           <p className="text-center text-[#5e6e65] dark:text-[#8d9a92] flex">
-            © {COPYRIGHT_YEAR} {brand}. All rights reserved.Created By
+            {footerCopyright} Created By
             <Link href="https://flixzaglobal.com/" target="_blank" rel="noopener noreferrer"
               className="ml-1 font-semibold text-[#28362e] transition-colors hover:text-[#18241d] focus-visible:outline-none 
               focus-visible:underline dark:text-[#d3dad5] dark:hover:text-white">

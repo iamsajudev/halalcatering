@@ -21,15 +21,28 @@ export async function generateMetadata(): Promise<Metadata> {
 
 async function PrivacyContent() {
   const pageData = await fetchPage("privacy");
-  const content =
+  const legalContent =
     pageData && pageData !== "not_found"
-      ? (pageData.cms_sections?.content?.content as
-          | { sections?: typeof PRIVACY_POLICY_SECTIONS }
+      ? (pageData.cms_sections?.legal_content?.content as
+          | {
+              clauses?: Array<{
+                number?: string;
+                title?: string;
+                summary?: string;
+                points?: string[];
+              }>;
+            }
           | undefined)
       : undefined;
   const sections =
-    Array.isArray(content?.sections) && content.sections.length > 0
-      ? content.sections
+    Array.isArray(legalContent?.clauses) && legalContent.clauses.length > 0
+      ? legalContent.clauses.map((c, idx) => ({
+          id: `privacy-${c.number || idx + 1}`,
+          number: c.number || String(idx + 1).padStart(2, "0"),
+          title: c.title || "",
+          summary: c.summary || "",
+          points: Array.isArray(c.points) ? c.points : [],
+        }))
       : PRIVACY_POLICY_SECTIONS;
 
   return <PrivacyPolicySection sections={sections} />;

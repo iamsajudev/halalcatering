@@ -35,8 +35,8 @@ const DEFAULT_MOMENTS: MomentPhoto[] = [
     {
         id: "wine-pour",
         src: "/images/gallery/3.jpg",
-        alt: "Sommelier pouring chilled white wine by candlelight",
-        caption: "First pour at dusk",
+        alt: "Chilled botanical mocktails poured tableside by candlelight",
+        caption: "Botanical mocktail pour",
         location: "South of Broad",
     },
     {
@@ -231,7 +231,7 @@ export function MomentsSliderSection({
                         prefersReducedMotion
                             ? undefined
                             : {
-                                animation: `savrio-marquee ${durationSeconds}s linear infinite`,
+                                animation: `halal-marquee ${durationSeconds}s linear infinite`,
                                 animationPlayState: paused ? "paused" : "running",
                             }
                     }
@@ -275,7 +275,7 @@ export function MomentsSliderSection({
             </motion.div>
 
             <style jsx>{`
-                @keyframes savrio-marquee {
+                @keyframes halal-marquee {
                     0% {
                         transform: translate3d(0, 0, 0);
                     }
@@ -285,7 +285,7 @@ export function MomentsSliderSection({
                 }
 
                 @media (prefers-reduced-motion: reduce) {
-                    div[style*="savrio-marquee"] {
+                    div[style*="halal-marquee"] {
                         animation: none !important;
                     }
                 }

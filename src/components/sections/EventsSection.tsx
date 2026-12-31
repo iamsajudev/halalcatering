@@ -149,11 +149,15 @@ const cardVariants: Variants = {
 
 interface EventsSectionProps {
   events?: EventExperience[];
+  categories?: typeof MENU_CATEGORIES;
+  packages?: typeof SERVICE_PACKAGES;
   className?: string;
 }
 
 export function EventsSection({
   events = DEFAULT_EVENT_EXPERIENCES,
+  categories = MENU_CATEGORIES,
+  packages = SERVICE_PACKAGES,
   className,
 }: EventsSectionProps) {
   const prefersReducedMotion = useReducedMotion();
@@ -164,7 +168,7 @@ export function EventsSection({
     return events.filter((evt) => evt.format === selectedFormat);
   }, [events, selectedFormat]);
 
-  const featuredCategories = MENU_CATEGORIES.slice(0, 6);
+  const featuredCategories = categories.slice(0, 6);
 
   return (
     <section
@@ -314,7 +318,7 @@ export function EventsSection({
         </div>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {SERVICE_PACKAGES.map((pkg) => (
+          {packages.map((pkg) => (
             <Link
               key={pkg.slug}
               href={pkg.href ?? `/services/${pkg.slug}`}
