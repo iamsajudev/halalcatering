@@ -9,7 +9,15 @@ import {
   getMenuCategoryBySlug,
   getProductsByCategorySlug,
   getRelatedProducts,
+  type CateringProduct,
+  type MenuCategory,
 } from "@/data/menus";
+import {
+  fetchMenuCategoryBySlug,
+  fetchProducts,
+  mapApiCategoryToStorefront,
+  mapApiItemToStorefront,
+} from "@/lib/api";
 
 interface MenuSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -25,7 +33,15 @@ export async function generateMetadata({
   params,
 }: MenuSlugPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const category = getMenuCategoryBySlug(slug);
+  const apiData = await fetchMenuCategoryBySlug(slug);
+
+  if (apiData === "not_found") {
+    return { title: "Category Not Found" };
+  }
+
+  const category = apiData
+    ? mapApiCategoryToStorefront(apiData.category)
+    : getMenuCategoryBySlug(slug);
 
   if (!category) {
     return { title: "Category Not Found" };
@@ -39,18 +55,43 @@ export async function generateMetadata({
 
 async function MenuSlugContent({ params }: MenuSlugPageProps) {
   const { slug } = await params;
-  const category = getMenuCategoryBySlug(slug);
+  const apiData = await fetchMenuCategoryBySlug(slug);
 
-  if (!category) {
+  if (apiData === "not_found") {
     notFound();
   }
 
-  const products = getProductsByCategorySlug(category.slug);
-  const recommendedProducts =
-    products.length > 0 ? getRelatedProducts(products[0], 4) : [];
-  const otherCategories = MENU_CATEGORIES.filter(
-    (item) => item.slug !== category.slug
-  );
+  let category: MenuCategory | undefined;
+  let products: CateringProduct[];
+  let otherCategories: MenuCategory[];
+  let recommendedProducts: CateringProduct[];
+
+  if (apiData) {
+    category = mapApiCategoryToStorefront(apiData.category);
+    products = (apiData.category.items ?? []).map(mapApiItemToStorefront);
+    otherCategories = apiData.other_categories.map(mapApiCategoryToStorefront);
+
+    if (products.length > 0) {
+      recommendedProducts = products.slice(0, 4);
+    } else {
+      const fallbackFeatured = await fetchProducts({ featured: true });
+      recommendedProducts = fallbackFeatured
+        ? fallbackFeatured.slice(0, 4).map(mapApiItemToStorefront)
+        : [];
+    }
+  } else {
+    category = getMenuCategoryBySlug(slug);
+    if (!category) {
+      notFound();
+    }
+    products = getProductsByCategorySlug(category.slug);
+    recommendedProducts =
+      products.length > 0 ? getRelatedProducts(products[0], 4) : [];
+    const currentSlug = category.slug;
+    otherCategories = MENU_CATEGORIES.filter(
+      (item) => item.slug !== currentSlug
+    );
+  }
 
   return (
     <div className="bg-bg text-ink">

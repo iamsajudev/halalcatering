@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { AboutSection } from "@/components/sections/AboutSection";
 import { BrandSliderSection } from "@/components/sections/BrandSliderSection";
 import { DiningExperiencesSection } from "@/components/sections/DiningExperiencesSection";
@@ -16,21 +17,53 @@ import { SimpleMenusSection } from "@/components/sections/SampleMenusSection";
 import { TeamSection } from "@/components/sections/TeamSection";
 import { TestimonialsSection } from "@/components/sections/TestimonialsSection";
 import { SERVICE_PACKAGES } from "@/data/services";
+import {
+  fetchBootstrap,
+  fetchHome,
+  mapApiServiceToStorefront,
+} from "@/lib/api";
 
-const serviceOccasions: OccasionCard[] = SERVICE_PACKAGES.map((pkg) => ({
-  id: pkg.slug,
-  title: pkg.title,
-  subtitle: `${pkg.startingPrice} · ${pkg.guestRange}`,
-  image: pkg.imageSrc,
-  href: pkg.href ?? `/services/${pkg.slug}`,
-}));
+async function HomeContent() {
+  const [homeData, bootstrap] = await Promise.all([
+    fetchHome(),
+    fetchBootstrap(),
+  ]);
 
-export default function HomePage() {
+  const packages = homeData?.packages?.length
+    ? homeData.packages.map(mapApiServiceToStorefront)
+    : SERVICE_PACKAGES;
+
+  const serviceOccasions: OccasionCard[] = packages.map((pkg) => ({
+    id: pkg.slug,
+    title: pkg.title,
+    subtitle: `${pkg.startingPrice} · ${pkg.guestRange}`,
+    image: pkg.imageSrc,
+    href: pkg.href ?? `/services/${pkg.slug}`,
+  }));
+
+  const heroContent = homeData?.cms_sections?.hero?.content as
+    | {
+        video_url?: string;
+        image_url?: string;
+        eyebrow?: string;
+        headline_line_1?: string;
+        headline_line_2?: string;
+        body?: string;
+      }
+    | undefined;
+
+  const phoneDisplay = bootstrap?.site.phone_display || "(843) 555-0147";
+  const email = bootstrap?.site.email || "hello@halalcatering.us";
+
   return (
     <>
       <HeroSection
-        videoSrc="/images/hero/hero-video.mp4"
-        posterSrc="/images/hero/hero-banner.jpg"
+        videoSrc={heroContent?.video_url || "/images/hero/hero-video.mp4"}
+        posterSrc={heroContent?.image_url || "/images/hero/hero-banner.jpg"}
+        eyebrow={heroContent?.eyebrow}
+        headlineLine1={heroContent?.headline_line_1}
+        headlineLine2={heroContent?.headline_line_2}
+        body={heroContent?.body}
       />
       <QuickInquiryBar />
       <DiningExperiencesSection />
@@ -43,8 +76,20 @@ export default function HomePage() {
       <OccasionsSection occasions={serviceOccasions} />
       <TestimonialsSection />
       <TeamSection />
-      <ProposalSection />
+      <ProposalSection phoneDisplay={phoneDisplay} email={email} />
       <EveningCtaBanner />
     </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-bg" aria-hidden="true" />
+      }
+    >
+      <HomeContent />
+    </Suspense>
   );
 }

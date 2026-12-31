@@ -11,6 +11,7 @@ import {
 } from "@/lib/bookingSchema";
 import { useUiStore } from "@/store/useUiStore";
 import { useBookingStore } from "@/store/useBookingStore";
+import { ApiError, submitProposal } from "@/lib/api";
 
 const OCCASIONS = [
     "Private Dinner",
@@ -37,11 +38,6 @@ const BUDGET_RANGES = [
     "$35,000+",
 ];
 
-function createReferenceCode(): string {
-    const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-    return `SVR-${stamp}`;
-}
-
 export function BookingDrawer() {
     const isOpen = useUiStore((s) => s.bookingDrawerOpen);
     const setBookingDrawerOpen = useUiStore((s) => s.setBookingDrawerOpen);
@@ -51,6 +47,7 @@ export function BookingDrawer() {
     const resetDraft = useBookingStore((s) => s.resetDraft);
 
     const [submittedCode, setSubmittedCode] = useState<string | null>(null);
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const resolver = zodResolver(
         bookingProposalSchema
@@ -104,6 +101,7 @@ export function BookingDrawer() {
     }, [isOpen, setBookingDrawerOpen]);
 
     const onSubmit = async (values: BookingProposalInput) => {
+        setSubmitError(null);
         updateDraft({
             customerName: values.name,
             email: values.email,
@@ -116,13 +114,38 @@ export function BookingDrawer() {
             dietaryNotes: values.dietaryNotes ?? "",
             notes: values.dietaryNotes ?? "",
         });
-        await new Promise((r) => setTimeout(r, 400));
-        setSubmittedCode(createReferenceCode());
+
+        try {
+            const response = await submitProposal({
+                name: values.name,
+                email: values.email,
+                event_date: values.eventDate || undefined,
+                venue: values.venue || undefined,
+                event_type: values.occasion || undefined,
+                occasion: values.occasion || undefined,
+                guest_count: values.guestCount || undefined,
+                budget_range: values.budgetRange || undefined,
+                dietary_notes: values.dietaryNotes || undefined,
+                selected_items: values.experience ? [values.experience] : undefined,
+                inquiry_type: "booking_drawer",
+            });
+            setSubmittedCode(response.reference_number);
+        } catch (err) {
+            if (err instanceof ApiError) {
+                const firstFieldError = Object.values(err.errors)[0]?.[0];
+                setSubmitError(firstFieldError || err.message);
+            } else {
+                setSubmitError(
+                    "Unable to submit your inquiry right now. Please try again."
+                );
+            }
+        }
     };
 
     const handleClose = () => {
         setBookingDrawerOpen(false);
         setSubmittedCode(null);
+        setSubmitError(null);
     };
 
     return (
@@ -154,7 +177,7 @@ export function BookingDrawer() {
                         <div className="flex items-start justify-between gap-4 border-b border-[#18221c]/10 pb-5 dark:border-white/10">
                             <div>
                                 <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#53665b] dark:text-[#8fa397]">
-                                    Savrio Inquiry
+                                    Halal Catering Inquiry
                                 </p>
                                 <h2
                                     id="booking-drawer-title"
@@ -428,6 +451,12 @@ export function BookingDrawer() {
                                         className="mt-1.5 w-full rounded-xl border border-[#18221c]/12 bg-white p-3.5 text-sm dark:border-white/12 dark:bg-[#111613] dark:text-white"
                                     />
                                 </div>
+
+                                {submitError && (
+                                    <p className="rounded-xl border border-[#9b2c2c]/30 bg-[#9b2c2c]/10 px-3.5 py-2 text-xs font-medium text-[#9b2c2c] dark:border-[#f59e9e]/30 dark:bg-[#f59e9e]/10 dark:text-[#f59e9e]">
+                                        {submitError}
+                                    </p>
+                                )}
 
                                 <button
                                     type="submit"

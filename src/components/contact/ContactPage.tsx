@@ -17,6 +17,8 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { MENU_CATEGORIES } from "@/data/menus";
 import { SITE_META } from "@/data/navigation";
 import { SERVICE_PACKAGES } from "@/data/services";
+import { useSiteData } from "@/components/layout/SiteDataProvider";
+import { ApiError, submitContact } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 interface ContactFormState {
@@ -42,12 +44,56 @@ const INITIAL_FORM: ContactFormState = {
 };
 
 export default function ContactPage() {
+    const siteData = useSiteData();
     const [form, setForm] = useState<ContactFormState>(INITIAL_FORM);
-    const [submitted, setSubmitted] = useState(false);
+    const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+    const [submitting, setSubmitting] = useState(false);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-    const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    const brand = siteData?.site.brand || SITE_META.brand;
+    const description = siteData?.site.description || SITE_META.description;
+    const phoneDisplay = siteData?.site.phone_display || SITE_META.phoneDisplay;
+    const phoneHref = siteData?.site.phone_href || SITE_META.phoneHref;
+    const email = siteData?.site.email || SITE_META.email;
+    const address = siteData?.site.address || SITE_META.address;
+    const hours = siteData?.site.hours || SITE_META.hours;
+
+    const servicesList = siteData?.services_summary?.length
+        ? siteData.services_summary
+        : SERVICE_PACKAGES.map((pkg) => ({ slug: pkg.slug, title: pkg.title }));
+    const categoriesList = siteData?.categories_summary?.length
+        ? siteData.categories_summary
+        : MENU_CATEGORIES.map((cat) => ({ slug: cat.slug, title: cat.title }));
+
+    const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
         e.preventDefault();
-        setSubmitted(true);
+        setErrorMessage(null);
+        setSubmitting(true);
+
+        try {
+            const response = await submitContact({
+                name: form.name,
+                email: form.email,
+                phone: form.phone || undefined,
+                event_date: form.eventDate || undefined,
+                guest_count: form.guestCount ? Number(form.guestCount) : undefined,
+                service_slug: form.serviceSlug || undefined,
+                category_slug: form.categorySlug || undefined,
+                message: form.message,
+            });
+            setSubmittedRef(response.reference_number);
+        } catch (err) {
+            if (err instanceof ApiError) {
+                const firstFieldError = Object.values(err.errors)[0]?.[0];
+                setErrorMessage(firstFieldError || err.message);
+            } else {
+                setErrorMessage(
+                    "Unable to send your inquiry right now. Please try again."
+                );
+            }
+        } finally {
+            setSubmitting(false);
+        }
     };
 
     return (
@@ -73,15 +119,15 @@ export default function ContactPage() {
                                 Direct Hospitality Desk
                             </p>
                             <h2 className="mt-2 font-serif text-3xl font-medium tracking-tight text-ink">
-                                {SITE_META.brand}
+                                {brand}
                             </h2>
                             <p className="mt-2 text-sm leading-relaxed text-ink/75">
-                                {SITE_META.description}
+                                {description}
                             </p>
 
                             <div className="mt-6 space-y-4 border-t border-border/70 pt-6 text-sm dark:border-white/10">
                                 <a
-                                    href={SITE_META.phoneHref}
+                                    href={phoneHref}
                                     className="group flex items-start gap-3.5 rounded-2xl border border-border/60 bg-bg/70 p-3.5 transition hover:border-[#243d32]/40 dark:border-white/10"
                                 >
                                     <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#243d32] dark:text-[#7cc49b]" />
@@ -90,13 +136,13 @@ export default function ContactPage() {
                                             Phone
                                         </p>
                                         <p className="mt-0.5 font-medium text-ink group-hover:underline">
-                                            {SITE_META.phoneDisplay}
+                                            {phoneDisplay}
                                         </p>
                                     </div>
                                 </a>
 
                                 <a
-                                    href={`mailto:${SITE_META.email}`}
+                                    href={`mailto:${email}`}
                                     className="group flex items-start gap-3.5 rounded-2xl border border-border/60 bg-bg/70 p-3.5 transition hover:border-[#243d32]/40 dark:border-white/10"
                                 >
                                     <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#243d32] dark:text-[#7cc49b]" />
@@ -105,7 +151,7 @@ export default function ContactPage() {
                                             Email
                                         </p>
                                         <p className="mt-0.5 font-medium text-ink group-hover:underline">
-                                            {SITE_META.email}
+                                            {email}
                                         </p>
                                     </div>
                                 </a>
@@ -117,7 +163,7 @@ export default function ContactPage() {
                                             Kitchen &amp; Studio
                                         </p>
                                         <p className="mt-0.5 font-medium text-ink">
-                                            {SITE_META.address}
+                                            {address}
                                         </p>
                                     </div>
                                 </div>
@@ -129,7 +175,7 @@ export default function ContactPage() {
                                             Hours
                                         </p>
                                         <p className="mt-0.5 font-medium text-ink">
-                                            {SITE_META.hours}
+                                            {hours}
                                         </p>
                                     </div>
                                 </div>
@@ -147,21 +193,24 @@ export default function ContactPage() {
                             transition={{ duration: 0.4 }}
                             className="rounded-3xl border border-border/70 bg-surface/70 p-6 dark:border-white/10 dark:bg-[#121614] sm:p-8"
                         >
-                            {submitted ? (
+                            {submittedRef ? (
                                 <div className="py-10 text-center">
                                     <CheckCircle2 className="mx-auto h-12 w-12 text-[#243d32] dark:text-[#7cc49b]" />
                                     <h2 className="mt-4 font-serif text-3xl font-medium text-ink">
                                         Inquiry received
                                     </h2>
                                     <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink/75">
-                                        Thank you, {form.name || "guest"}. We&apos;ve noted your
-                                        request for{" "}
+                                        Thank you, {form.name || "guest"}. Reference{" "}
+                                        <span className="font-mono font-semibold text-[#243d32] dark:text-[#7cc49b]">
+                                            {submittedRef}
+                                        </span>
+                                        . We&apos;ve noted your request for{" "}
                                         <span className="font-medium text-ink">
                                             {form.guestCount || "your event"}
                                         </span>{" "}
                                         and will follow up at{" "}
                                         <span className="font-medium text-ink">
-                                            {form.email || SITE_META.email}
+                                            {form.email || email}
                                         </span>
                                         .
                                     </p>
@@ -170,7 +219,8 @@ export default function ContactPage() {
                                             type="button"
                                             onClick={() => {
                                                 setForm(INITIAL_FORM);
-                                                setSubmitted(false);
+                                                setSubmittedRef(null);
+                                                setErrorMessage(null);
                                             }}
                                             className="rounded-full bg-[#243d32] px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-white transition hover:bg-[#1a2e25] dark:bg-[#315946]"
                                         >
@@ -285,7 +335,7 @@ export default function ContactPage() {
                                                 }
                                                 className="w-full rounded-xl border border-border/80 bg-bg px-4 py-2.5 text-sm text-ink focus:border-[#243d32] focus:outline-none dark:border-white/10"
                                             >
-                                                {SERVICE_PACKAGES.map((pkg) => (
+                                                {servicesList.map((pkg) => (
                                                     <option key={pkg.slug} value={pkg.slug}>
                                                         {pkg.title}
                                                     </option>
@@ -305,7 +355,7 @@ export default function ContactPage() {
                                                 }
                                                 className="w-full rounded-xl border border-border/80 bg-bg px-4 py-2.5 text-sm text-ink focus:border-[#243d32] focus:outline-none dark:border-white/10"
                                             >
-                                                {MENU_CATEGORIES.map((category) => (
+                                                {categoriesList.map((category) => (
                                                     <option key={category.slug} value={category.slug}>
                                                         {category.title}
                                                     </option>
@@ -315,8 +365,9 @@ export default function ContactPage() {
                                     </div>
 
                                     <label className="block space-y-1.5 text-xs font-medium text-ink/80">
-                                        <span>Venue, Dietary Notes &amp; Vision</span>
+                                        <span>Venue, Dietary Notes &amp; Vision *</span>
                                         <textarea
+                                            required
                                             rows={4}
                                             value={form.message}
                                             onChange={(e) =>
@@ -328,6 +379,12 @@ export default function ContactPage() {
                                             )}
                                         />
                                     </label>
+
+                                    {errorMessage && (
+                                        <p className="rounded-xl border border-[#9b2c2c]/30 bg-[#9b2c2c]/10 px-4 py-2.5 text-xs font-medium text-[#9b2c2c] dark:border-[#f59e9e]/30 dark:bg-[#f59e9e]/10 dark:text-[#f59e9e]">
+                                            {errorMessage}
+                                        </p>
+                                    )}
 
                                     <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
                                         <p className="text-xs text-ink/65">
@@ -342,10 +399,11 @@ export default function ContactPage() {
 
                                         <button
                                             type="submit"
-                                            className="group inline-flex items-center gap-2 rounded-full bg-[#243d32] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#f4f7f5] transition hover:bg-[#1a2e25] dark:bg-[#315946]"
+                                            disabled={submitting}
+                                            className="group inline-flex items-center gap-2 rounded-full bg-[#243d32] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#f4f7f5] transition hover:bg-[#1a2e25] disabled:opacity-60 dark:bg-[#315946]"
                                         >
                                             <Send className="h-3.5 w-3.5" />
-                                            <span>Send Inquiry</span>
+                                            <span>{submitting ? "Sending..." : "Send Inquiry"}</span>
                                             <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                                         </button>
                                     </div>

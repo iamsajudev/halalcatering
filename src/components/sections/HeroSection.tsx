@@ -17,6 +17,10 @@ const easeCurve = [0.22, 1, 0.36, 1] as const;
 interface HeroSectionProps {
     videoSrc?: string;
     posterSrc?: string;
+    eyebrow?: string;
+    headlineLine1?: string;
+    headlineLine2?: string;
+    body?: string;
 }
 
 const containerVariants: Variants = {
@@ -41,6 +45,10 @@ const itemVariants: Variants = {
 export function HeroSection({
     videoSrc = "/images/logo/private-chef-dinner-party-loop.mp4",
     posterSrc = "/images/logo/private-chef-serving-dinner-party-at-home.jpg",
+    eyebrow = "Private dining in Charleston & the Lowcountry",
+    headlineLine1 = "Your table.",
+    headlineLine2 = "A remarkable evening.",
+    body = "Your private chef plans a menu around your guests, cooks it in your kitchen or venue and serves every course at the table. You host; we take care of the rest, down to the last dish.",
 }: HeroSectionProps) {
     const videoRef = useRef<HTMLVideoElement>(null);
     const sectionRef = useRef<HTMLElement>(null);
@@ -177,7 +185,7 @@ export function HeroSection({
                                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2d6a4f] opacity-60 dark:bg-[#7cc49b]" />
                                 <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#2d6a4f] dark:bg-[#7cc49b]" />
                             </span>
-                            Private dining in Charleston &amp; the Lowcountry
+                            {eyebrow}
                         </motion.div>
 
                         {/* Headline */}
@@ -185,7 +193,7 @@ export function HeroSection({
                             variants={itemVariants}
                             className="mt-6 font-sans text-[2.1rem] font-semibold leading-[1.04] tracking-[-0.02em] sm:text-5xl xl:text-[4.6rem]"
                         >
-                            <span className="block">Your table.</span>
+                            <span className="block">{headlineLine1}</span>
                             <motion.span
                                 className="mt-1 block bg-gradient-to-r from-[#2d6a4f] via-[#3a8662] to-[#7cc49b] bg-[length:200%_auto] bg-clip-text text-transparent"
                                 animate={{ backgroundPosition: ["0% 50%", "100% 50%", "0% 50%"] }}
@@ -195,8 +203,7 @@ export function HeroSection({
                                     ease: "easeInOut",
                                 }}
                             >
-                                A remarkable
-                                <br className="hidden sm:block" /> evening.
+                                {headlineLine2}
                             </motion.span>
                         </motion.h1>
 
@@ -205,9 +212,7 @@ export function HeroSection({
                             variants={itemVariants}
                             className="mt-6 max-w-[480px] text-[15px] leading-[1.7] text-[#4b5b52] sm:text-base dark:text-[#b4beb8]"
                         >
-                            Your private chef plans a menu around your guests, cooks it in
-                            your kitchen or venue and serves every course at the table. You
-                            host; we take care of the rest, down to the last dish.
+                            {body}
                         </motion.p>
 
                         {/* CTA row */}

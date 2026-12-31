@@ -102,7 +102,7 @@ interface TeamSectionProps {
 export function TeamSection({
     members = DEFAULT_TEAM,
     partners = DEFAULT_PARTNERS,
-    watermarkText = "SAVRIO",
+    watermarkText = "HALAL CATERING",
     className,
 }: TeamSectionProps) {
     return (

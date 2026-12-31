@@ -1,33 +1,62 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { TermsSection } from "@/components/sections/TermsSection";
-import { TERMS_META, TERMS_SECTIONS } from "@/data/terms";
+import {
+  TERMS_META,
+  TERMS_SECTIONS,
+} from "@/data/terms";
+import { fetchPage } from "@/lib/api";
 
 export const metadata: Metadata = {
-    title: "Terms of Service | Catering & Hospitality",
-    description:
-        "Review website usage terms, proposal and booking conditions, venue responsibilities, and allergen disclosures.",
+  title: "Terms of Service | Halal Catering & Hospitality",
+  description:
+    "Review website usage terms, proposal and booking conditions, venue responsibilities, and allergen disclosures.",
 };
 
+async function TermsContent() {
+  const pageData = await fetchPage("terms");
+  const content =
+    pageData && pageData !== "not_found"
+      ? (pageData.cms_sections?.content?.content as
+          | { sections?: typeof TERMS_SECTIONS }
+          | undefined)
+      : undefined;
+  const sections =
+    Array.isArray(content?.sections) && content.sections.length > 0
+      ? content.sections
+      : TERMS_SECTIONS;
+
+  return <TermsSection sections={sections} />;
+}
+
 export default function TermsPage() {
-    return (
-        <div className="bg-bg text-ink">
-            <PageHeader
-                eyebrow={TERMS_META.eyebrow}
-                title={TERMS_META.title}
-                subtitle={TERMS_META.subtitle}
-                breadcrumbs={[
-                    { label: "Home", href: "/" },
-                    { label: "Terms of Service" },
-                ]}
-                imageSrc="/images/category/Party-Platters.jpg"
-                imageAlt="Catering hospitality service"
-            />
+  return (
+    <div className="bg-bg text-ink">
+      <PageHeader
+        eyebrow={TERMS_META.eyebrow}
+        title={TERMS_META.title}
+        subtitle={TERMS_META.subtitle}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Terms of Service" },
+        ]}
+        imageSrc="/images/category/Party-Platters.jpg"
+        imageAlt="Catering hospitality service"
+      />
 
-            <TermsSection sections={TERMS_SECTIONS} />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-ink-muted sm:px-6 lg:px-8">
+            Loading terms of service...
+          </div>
+        }
+      >
+        <TermsContent />
+      </Suspense>
 
-            <EveningCtaBanner />
-        </div>
-    );
+      <EveningCtaBanner />
+    </div>
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, type Resolver } from "react-hook-form";
@@ -27,6 +27,7 @@ import {
     type BookingProposalInput,
 } from "@/lib/bookingSchema";
 import { useBookingStore } from "@/store/useBookingStore";
+import { ApiError, submitProposal } from "@/lib/api";
 import { cn } from "@/lib/cn";
 
 const easeCurve = [0.22, 1, 0.36, 1] as const;
@@ -69,11 +70,6 @@ const STEPS = [
     { id: 2, label: "Event", hint: "Date, place & occasion" },
     { id: 3, label: "Details", hint: "Guests, budget & menu" },
 ];
-
-function createReferenceCode(): string {
-    const stamp = Date.now().toString(36).toUpperCase().slice(-5);
-    return `SVR-${stamp}`;
-}
 
 const stepContentVariants: Variants = {
     enter: (dir: number) => ({
@@ -125,9 +121,9 @@ interface ProposalSectionProps {
 }
 
 export function ProposalSection({
-    backgroundImage = "/images/proposal-toast-bg.jpg",
+    backgroundImage = "/images/pageheader.jpg",
     phoneDisplay = "(843) 555-0147",
-    email = "hello@savrio.com",
+    email = "hello@halalcatering.us",
     className,
 }: ProposalSectionProps) {
     const prefersReducedMotion = useReducedMotion();
@@ -136,9 +132,11 @@ export function ProposalSection({
     const [submittedReference, setSubmittedReference] = useState<string | null>(
         null
     );
+    const [submitError, setSubmitError] = useState<string | null>(null);
 
     const [step, setStep] = useState(1);
     const [direction, setDirection] = useState(1);
+    const step3EnteredAtRef = useRef<number>(0);
 
     const resolver = zodResolver(
         bookingProposalSchema
@@ -149,6 +147,7 @@ export function ProposalSection({
         handleSubmit,
         reset,
         trigger,
+        clearErrors,
         formState: { errors, isSubmitting },
     } = useForm<BookingProposalInput>({
         resolver,
@@ -159,7 +158,7 @@ export function ProposalSection({
             eventDate: draft.eventDate || "",
             venue: draft.venue || "",
             occasion: draft.occasion || "",
-            guestCount: draft.guestCount || 12,
+            guestCount: draft.guestCount || 10,
             budgetRange: draft.budgetRange || "",
             experience: draft.experience || "",
             dietaryNotes: draft.dietaryNotes || "",
@@ -204,16 +203,31 @@ export function ProposalSection({
             step === 1 ? step1Fields : step === 2 ? step2Fields : [];
         const valid = await trigger(fields);
         if (!valid) return;
+        const nextStep = Math.min(3, step + 1);
+        if (nextStep === 3) {
+            step3EnteredAtRef.current = Date.now();
+            clearErrors([
+                "guestCount",
+                "budgetRange",
+                "experience",
+                "dietaryNotes",
+            ]);
+        }
         setDirection(1);
-        setStep((s) => Math.min(3, s + 1));
+        setStep(nextStep);
     };
 
     const goBack = () => {
+        step3EnteredAtRef.current = 0;
         setDirection(-1);
         setStep((s) => Math.max(1, s - 1));
     };
 
     const onSubmit = async (values: BookingProposalInput) => {
+        if (Date.now() - step3EnteredAtRef.current < 1000) {
+            return;
+        }
+        setSubmitError(null);
         updateDraft({
             customerName: values.name,
             email: values.email,
@@ -226,9 +240,33 @@ export function ProposalSection({
             dietaryNotes: values.dietaryNotes ?? "",
             notes: values.dietaryNotes ?? "",
         });
-        await new Promise((resolve) => setTimeout(resolve, 450));
-        setSubmittedReference(createReferenceCode());
-        setStep(1);
+
+        try {
+            const response = await submitProposal({
+                name: values.name,
+                email: values.email,
+                event_date: values.eventDate || undefined,
+                venue: values.venue || undefined,
+                event_type: values.occasion || undefined,
+                occasion: values.occasion || undefined,
+                guest_count: values.guestCount || undefined,
+                budget_range: values.budgetRange || undefined,
+                dietary_notes: values.dietaryNotes || undefined,
+                selected_items: values.experience ? [values.experience] : undefined,
+                inquiry_type: "proposal",
+            });
+            setSubmittedReference(response.reference_number);
+            setStep(1);
+        } catch (err) {
+            if (err instanceof ApiError) {
+                const firstFieldError = Object.values(err.errors)[0]?.[0];
+                setSubmitError(firstFieldError || err.message);
+            } else {
+                setSubmitError(
+                    "Unable to submit your proposal right now. Please try again."
+                );
+            }
+        }
     };
 
     const progress = submittedReference ? 100 : ((step - 1) / 2) * 100 + 33;
@@ -500,7 +538,20 @@ export function ProposalSection({
                                 </motion.button>
                             </div>
                         ) : (
-                            <form onSubmit={handleSubmit(onSubmit)} noValidate className="relative">
+                            <form
+                                onSubmit={(e) => {
+                                    if (
+                                        step !== 3 ||
+                                        Date.now() - step3EnteredAtRef.current < 1000
+                                    ) {
+                                        e.preventDefault();
+                                        return;
+                                    }
+                                    void handleSubmit(onSubmit)(e);
+                                }}
+                                noValidate
+                                className="relative"
+                            >
                                 {/* Header */}
                                 <div className="flex items-start justify-between gap-4">
                                     <div>
@@ -810,6 +861,12 @@ export function ProposalSection({
                                 </div>
 
                                 {/* Footer actions */}
+                                {submitError && (
+                                    <p className="mt-4 rounded-xl border border-[#9b2c2c]/30 bg-[#9b2c2c]/10 px-4 py-2.5 text-xs font-medium text-[#9b2c2c] dark:border-[#f59e9e]/30 dark:bg-[#f59e9e]/10 dark:text-[#f59e9e]">
+                                        {submitError}
+                                    </p>
+                                )}
+
                                 <div className="mt-6 flex items-center justify-between gap-3 border-t border-[#18221c]/10 pt-5 dark:border-white/10">
                                     {step > 1 ? (
                                         <motion.button
@@ -830,6 +887,7 @@ export function ProposalSection({
 
                                     {step < 3 ? (
                                         <motion.button
+                                            key="proposal-continue-btn"
                                             type="button"
                                             onClick={goNext}
                                             whileHover={prefersReducedMotion ? undefined : { y: -2 }}
@@ -850,8 +908,18 @@ export function ProposalSection({
                                         </motion.button>
                                     ) : (
                                         <motion.button
+                                            key="proposal-submit-btn"
                                             type="submit"
                                             disabled={isSubmitting}
+                                            onClick={(e) => {
+                                                if (
+                                                    Date.now() -
+                                                        step3EnteredAtRef.current <
+                                                    1000
+                                                ) {
+                                                    e.preventDefault();
+                                                }
+                                            }}
                                             whileHover={
                                                 prefersReducedMotion || isSubmitting
                                                     ? undefined

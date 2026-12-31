@@ -12,6 +12,7 @@ import {
 } from "@/data/navigation";
 import { ScrollToTop } from "@/components/layout/ScrollToTop";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { useSiteData } from "@/components/layout/SiteDataProvider";
 
 const COPYRIGHT_YEAR = 2026;
 const easeCurve = [0.22, 1, 0.36, 1] as const;
@@ -63,12 +64,34 @@ const socials = [
 
 export function Footer() {
   const prefersReducedMotion = useReducedMotion();
+  const siteData = useSiteData();
+
+  const brand = siteData?.site.brand || SITE_META.brand;
+  const tagline = siteData?.site.tagline || SITE_META.tagline;
+  const description = siteData?.site.description || SITE_META.description;
+  const address = siteData?.site.address || SITE_META.address;
+  const phoneDisplay = siteData?.site.phone_display || SITE_META.phoneDisplay;
+  const phoneHref = siteData?.site.phone_href || SITE_META.phoneHref;
+  const email = siteData?.site.email || SITE_META.email;
+  const hours = siteData?.site.hours || SITE_META.hours;
+  const logoMain = siteData?.site.logo_main_url || "/images/logo/logo-main.png";
+  const logoWhite = siteData?.site.logo_white_url || "/images/logo/logo-white.png";
+  const footerBg = siteData?.site.footer_bg_url || "/images/fooer-bg.webp";
+  const footerServices = siteData?.navigation.footer_services?.length
+    ? siteData.navigation.footer_services
+    : FOOTER_SERVICES;
+  const footerCompany = siteData?.navigation.footer_company?.length
+    ? siteData.navigation.footer_company
+    : FOOTER_COMPANY;
+  const footerLegal = siteData?.navigation.footer_legal?.length
+    ? siteData.navigation.footer_legal
+    : FOOTER_LEGAL;
 
   return (
     <footer className="relative overflow-hidden border-t border-[#18241d]/10 bg-[#eef2ef] text-[#28362e] transition-colors duration-300 dark:border-white/10 dark:bg-[#0f1411] dark:text-[#d3dad5]">
       {/* === Simple background image === */}
       <Image
-        src="/images/fooer-bg.webp"
+        src={footerBg}
         alt=""
         fill
         sizes="100vw"
@@ -98,19 +121,19 @@ export function Footer() {
             >
               <Link
                 href="/"
-                aria-label={`${SITE_META.brand} home`}
+                aria-label={`${brand} home`}
                 className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
               >
                 <Image
-                  src="/images/logo/logo-main.png"
-                  alt={SITE_META.brand}
+                  src={logoMain}
+                  alt={brand}
                   width={150}
                   height={40}
                   className="block w-auto object-contain dark:hidden"
                 />
                 <Image
-                  src="/images/logo/logo-white.png"
-                  alt={SITE_META.brand}
+                  src={logoWhite}
+                  alt={brand}
                   width={150}
                   height={40}
                   className="hidden w-auto object-contain dark:block"
@@ -120,7 +143,7 @@ export function Footer() {
             </motion.div>
 
             <p className="max-w-xs text-sm leading-relaxed text-[#526259] dark:text-[#9ca8a1]">
-              {SITE_META.description}
+              {description}
             </p>
           </motion.div>
 
@@ -145,7 +168,7 @@ export function Footer() {
               viewport={{ once: true, amount: 0.2 }}
               className="mt-5 space-y-3 text-sm"
             >
-              {FOOTER_SERVICES.slice(0, 6).map((item) => (
+              {footerServices.slice(0, 6).map((item) => (
                 <motion.li key={item.label} variants={listItemVariants}>
                   <Link
                     href={item.href}
@@ -182,7 +205,7 @@ export function Footer() {
               viewport={{ once: true, amount: 0.2 }}
               className="mt-5 space-y-3 text-sm"
             >
-              {FOOTER_COMPANY.map((item) => (
+              {footerCompany.map((item) => (
                 <motion.li key={item.label} variants={listItemVariants}>
                   <Link
                     href={item.href}
@@ -227,7 +250,7 @@ export function Footer() {
                 >
                   <MapPin className="h-4 w-4 shrink-0" />
                 </motion.span>
-                <span>{SITE_META.address}</span>
+                <span>{address}</span>
               </motion.li>
               <motion.li variants={listItemVariants} className="flex items-center gap-3">
                 <motion.span
@@ -238,10 +261,10 @@ export function Footer() {
                   <Phone className="h-4 w-4 shrink-0" />
                 </motion.span>
                 <a
-                  href="tel:8435550147"
+                  href={phoneHref}
                   className="transition hover:text-[#18241d] focus-visible:outline-none focus-visible:underline dark:hover:text-white"
                 >
-                  {SITE_META.phone}
+                  {phoneDisplay}
                 </a>
               </motion.li>
               <motion.li variants={listItemVariants} className="flex items-center gap-3">
@@ -253,10 +276,10 @@ export function Footer() {
                   <Mail className="h-4 w-4 shrink-0" />
                 </motion.span>
                 <a
-                  href={`mailto:${SITE_META.email}`}
-                  className="transition hover:text-[#18241d] focus-visible:outline-none focus-visible:underline dark:hover:text-white"
+                  href={`mailto:${email}`}
+                  className="transition hover:text-[#18221d] focus-visible:outline-none focus-visible:underline dark:hover:text-white"
                 >
-                  {SITE_META.email}
+                  {email}
                 </a>
               </motion.li>
               <motion.li variants={listItemVariants} className="flex items-center gap-3">
@@ -267,7 +290,7 @@ export function Footer() {
                 >
                   <Clock className="h-4 w-4 shrink-0" />
                 </motion.span>
-                <span>{SITE_META.hours}</span>
+                <span>{hours}</span>
               </motion.li>
               <div className="flex items-center gap-2.5 mt-10">
                 {socials.map((s) => (
@@ -327,7 +350,7 @@ export function Footer() {
                 times: [0, 0.25, 0.5, 0.75, 1],
               }}
             >
-              {SITE_META.brand}
+              {brand}
             </motion.span>
           </motion.p>
         </div>
@@ -341,7 +364,7 @@ export function Footer() {
           className="flex flex-col items-center justify-between gap-4 border-t border-[#18241d]/12 py-5 text-xs text-[#5e6e65] dark:border-white/10 dark:text-[#8d9a92] sm:flex-row"
         >
           <p className="text-center text-[#5e6e65] dark:text-[#8d9a92] flex">
-            © {COPYRIGHT_YEAR} {SITE_META.brand}. All rights reserved.Created By
+            © {COPYRIGHT_YEAR} {brand}. All rights reserved.Created By
             <Link href="https://flixzaglobal.com/" target="_blank" rel="noopener noreferrer"
               className="ml-1 font-semibold text-[#28362e] transition-colors hover:text-[#18241d] focus-visible:outline-none 
               focus-visible:underline dark:text-[#d3dad5] dark:hover:text-white">
@@ -355,7 +378,7 @@ export function Footer() {
             </Link>
           </p>
           <div className="flex flex-wrap items-center gap-6">
-            {FOOTER_LEGAL.map((item) => (
+            {footerLegal.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
@@ -369,7 +392,7 @@ export function Footer() {
             ))}
           </div>
           <div className="flex items-center gap-3">
-            <span>{SITE_META.tagline}</span>
+            <span>{tagline}</span>
             <motion.div
               whileHover={prefersReducedMotion ? undefined : { scale: 1.1, rotate: 8 }}
               transition={{ type: "spring", stiffness: 300, damping: 18 }}

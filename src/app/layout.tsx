@@ -3,9 +3,12 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
+import { SiteDataProvider } from "@/components/layout/SiteDataProvider";
 import { Header } from "@/components/layout/Header";
 import { MobileNav } from "@/components/layout/MobileNav";
 import { Footer } from "@/components/layout/Footer";
+import { BookingDrawer } from "@/components/booking/BookingDrawer";
+import { fetchBootstrap } from "@/lib/api";
 
 const serif = Cormorant_Garamond({
   subsets: ["latin"],
@@ -19,9 +22,37 @@ const sans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Halal — Catering & Hospitality",
-  description: "Next.js + TypeScript + Zustand + Tailwind hospitality clone.",
+  title: "Halal Catering — Catering & Hospitality",
+  description:
+    "Certified Halal private dining, wedding banquets, and executive catering in Charleston & the Lowcountry.",
 };
+
+async function ShellWithBootstrap({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const bootstrap = await fetchBootstrap();
+
+  return (
+    <SiteDataProvider data={bootstrap}>
+      <Suspense
+        fallback={
+          <div
+            className="h-[116px] w-full border-b border-border/50 bg-bg/95"
+            aria-hidden="true"
+          />
+        }
+      >
+        <Header />
+      </Suspense>
+      <MobileNav />
+      <BookingDrawer />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </SiteDataProvider>
+  );
+}
 
 export default function RootLayout({
   children,
@@ -42,11 +73,8 @@ export default function RootLayout({
               />
             }
           >
-            <Header />
+            <ShellWithBootstrap>{children}</ShellWithBootstrap>
           </Suspense>
-          <MobileNav />
-          <main className="flex-1">{children}</main>
-          <Footer />
         </ThemeProvider>
       </body>
     </html>

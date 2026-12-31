@@ -1,33 +1,62 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import { RefundPolicySection } from "@/components/sections/RefundPolicySection";
-import { REFUND_POLICY_META, REFUND_POLICY_SECTIONS } from "@/data/refund-policy";
+import {
+  REFUND_POLICY_META,
+  REFUND_POLICY_SECTIONS,
+} from "@/data/refund-policy";
+import { fetchPage } from "@/lib/api";
 
 export const metadata: Metadata = {
-    title: "Refund Policy | Catering & Hospitality",
-    description:
-        "Review deposits, cancellation windows, headcount lock rules, rescheduling credits, and claim timelines.",
+  title: "Refund Policy | Halal Catering & Hospitality",
+  description:
+    "Review deposits, cancellation windows, headcount lock rules, rescheduling credits, and claim timelines.",
 };
 
+async function RefundContent() {
+  const pageData = await fetchPage("refund-policy");
+  const content =
+    pageData && pageData !== "not_found"
+      ? (pageData.cms_sections?.content?.content as
+          | { sections?: typeof REFUND_POLICY_SECTIONS }
+          | undefined)
+      : undefined;
+  const sections =
+    Array.isArray(content?.sections) && content.sections.length > 0
+      ? content.sections
+      : REFUND_POLICY_SECTIONS;
+
+  return <RefundPolicySection sections={sections} />;
+}
+
 export default function RefundPolicyPage() {
-    return (
-        <div className="bg-bg text-ink">
-            <PageHeader
-                eyebrow={REFUND_POLICY_META.eyebrow}
-                title={REFUND_POLICY_META.title}
-                subtitle={REFUND_POLICY_META.subtitle}
-                breadcrumbs={[
-                    { label: "Home", href: "/" },
-                    { label: "Refund Policy" },
-                ]}
-                imageSrc="/images/category/Party-Platters.jpg"
-                imageAlt="Catering hospitality service"
-            />
+  return (
+    <div className="bg-bg text-ink">
+      <PageHeader
+        eyebrow={REFUND_POLICY_META.eyebrow}
+        title={REFUND_POLICY_META.title}
+        subtitle={REFUND_POLICY_META.subtitle}
+        breadcrumbs={[
+          { label: "Home", href: "/" },
+          { label: "Refund Policy" },
+        ]}
+        imageSrc="/images/category/Party-Platters.jpg"
+        imageAlt="Catering hospitality service"
+      />
 
-            <RefundPolicySection sections={REFUND_POLICY_SECTIONS} />
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-7xl px-4 py-16 text-sm text-ink-muted sm:px-6 lg:px-8">
+            Loading refund policy...
+          </div>
+        }
+      >
+        <RefundContent />
+      </Suspense>
 
-            <EveningCtaBanner />
-        </div>
-    );
+      <EveningCtaBanner />
+    </div>
+  );
 }

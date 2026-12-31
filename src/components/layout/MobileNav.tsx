@@ -4,11 +4,19 @@ import Link from "next/link";
 import { ArrowUpRight, X } from "lucide-react";
 import { NAV_ITEMS, SITE_META } from "@/data/navigation";
 import { useUiStore } from "@/store/useUiStore";
+import { useSiteData } from "@/components/layout/SiteDataProvider";
+import { mapApiNavItems } from "@/lib/api";
 
 export function MobileNav() {
   const open = useUiStore((s) => s.mobileNavOpen);
   const setOpen = useUiStore((s) => s.setMobileNavOpen);
   const setBookingDrawerOpen = useUiStore((s) => s.setBookingDrawerOpen);
+  const siteData = useSiteData();
+
+  const brand = siteData?.site.brand || SITE_META.brand;
+  const navItems = siteData?.navigation.header?.length
+    ? mapApiNavItems(siteData.navigation.header)
+    : NAV_ITEMS;
 
   if (!open) return null;
 
@@ -22,7 +30,7 @@ export function MobileNav() {
         <div>
           <div className="flex items-center justify-between border-b border-border pb-4">
             <span className="font-serif text-3xl text-ink">
-              {SITE_META.brand}
+              {brand}
             </span>
             <button
               type="button"
@@ -35,7 +43,7 @@ export function MobileNav() {
           </div>
 
           <ul className="mt-6 space-y-4">
-            {NAV_ITEMS.map((item) => (
+            {navItems.map((item) => (
               <li key={item.label} className="space-y-1.5">
                 <Link
                   href={item.href}

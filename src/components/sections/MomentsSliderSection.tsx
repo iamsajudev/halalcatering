@@ -101,7 +101,7 @@ function InstagramGlyph() {
 }
 
 export function MomentsSliderSection({
-    handle = "@savrio.dining",
+    handle = "@halalcatering.us",
     moments = DEFAULT_MOMENTS,
     durationSeconds = 55,
     className,

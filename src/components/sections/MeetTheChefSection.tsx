@@ -46,7 +46,7 @@ const DEFAULT_STATS: ChefStat[] = [
 
 const DEFAULT_EXPERIENCE = [
   "18 years in professional kitchens in Lyon, New York and Charleston",
-  "Founded Savrio in 2012, with more than 1,100 private dinners cooked since",
+  "Founded Halal Catering in 2012, with more than 1,100 private dinners cooked since",
   "ServSafe Food Protection Manager certified",
   "Menus for gluten-free, dairy-free, nut-free and plant-based guests",
 ];
@@ -283,7 +283,7 @@ export function MeetTheChefSection({
                   table.
                 </p>
                 <p>
-                  He still cooks most Savrio dinners himself, and he calls every
+                  He still cooks most Halal Catering dinners himself, and he calls every
                   host before a menu is written.
                 </p>
               </motion.div>

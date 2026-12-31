@@ -6,8 +6,10 @@ import { EveningCtaBanner } from "@/components/sections/EveningCtaBanner";
 import {
   SERVICE_PACKAGES,
   getServicePackageBySlug,
+  type ServicePackage,
 } from "@/data/services";
 import { ServiceDetailsSection } from "@/components/sections/ServiceDetailsSection";
+import { fetchServiceBySlug, mapApiServiceToStorefront } from "@/lib/api";
 
 interface ServiceSlugPageProps {
   params: Promise<{ slug: string }>;
@@ -21,7 +23,15 @@ export async function generateMetadata({
   params,
 }: ServiceSlugPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const service = getServicePackageBySlug(slug);
+  const apiData = await fetchServiceBySlug(slug);
+
+  if (apiData === "not_found") {
+    return { title: "Service Not Found" };
+  }
+
+  const service = apiData
+    ? mapApiServiceToStorefront(apiData.package)
+    : getServicePackageBySlug(slug);
 
   if (!service) {
     return { title: "Service Not Found" };
@@ -35,15 +45,28 @@ export async function generateMetadata({
 
 async function ServiceDetailsSectionAll({ params }: ServiceSlugPageProps) {
   const { slug } = await params;
-  const service = getServicePackageBySlug(slug);
+  const apiData = await fetchServiceBySlug(slug);
 
-  if (!service) {
+  if (apiData === "not_found") {
     notFound();
   }
 
-  const otherServices = SERVICE_PACKAGES.filter(
-    (item) => item.slug !== service.slug
-  );
+  let service: ServicePackage | undefined;
+  let otherServices: ServicePackage[];
+
+  if (apiData) {
+    service = mapApiServiceToStorefront(apiData.package);
+    otherServices = apiData.other_packages.map(mapApiServiceToStorefront);
+  } else {
+    service = getServicePackageBySlug(slug);
+    if (!service) {
+      notFound();
+    }
+    const currentSlug = service.slug;
+    otherServices = SERVICE_PACKAGES.filter(
+      (item) => item.slug !== currentSlug
+    );
+  }
 
   return (
     <div className="bg-bg text-ink">

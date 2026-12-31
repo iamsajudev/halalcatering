@@ -10,6 +10,8 @@ import { MENU_CATEGORIES } from "@/data/menus";
 import { NAV_ITEMS, SITE_META } from "@/data/navigation";
 import { useUiStore } from "@/store/useUiStore";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { useSiteData } from "@/components/layout/SiteDataProvider";
+import { mapApiNavItems } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import TopBar from "./TopBar";
 
@@ -23,6 +25,14 @@ function normalizeHref(href: string) {
 export function Header() {
   const pathname = usePathname();
   const router = useRouter();
+  const siteData = useSiteData();
+
+  const brand = siteData?.site.brand || SITE_META.brand;
+  const logoMain = siteData?.site.logo_main_url || "/images/logo/logo-main.png";
+  const logoWhite = siteData?.site.logo_white_url || "/images/logo/logo-white.png";
+  const navItems = siteData?.navigation.header?.length
+    ? mapApiNavItems(siteData.navigation.header)
+    : NAV_ITEMS;
 
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [hoveredNav, setHoveredNav] = useState<string | null>(null);
@@ -61,11 +71,17 @@ export function Header() {
     setMobileNavOpen(false);
   };
 
-  const categoryMenuItems = MENU_CATEGORIES.map((category) => ({
-    label: category.title,
-    href: category.href,
-    meta: `${category.index} · ${category.itemCountLabel}`,
-  }));
+  const categoryMenuItems = siteData?.categories_summary?.length
+    ? siteData.categories_summary.map((category) => ({
+        label: category.title,
+        href: category.href,
+        meta: `${category.index} · ${category.item_count_label}`,
+      }))
+    : MENU_CATEGORIES.map((category) => ({
+        label: category.title,
+        href: category.href,
+        meta: `${category.index} · ${category.itemCountLabel}`,
+      }));
 
   return (
     <header className="w-full">
@@ -93,20 +109,20 @@ export function Header() {
           <Link
             href="/"
             onClick={closeMenus}
-            aria-label={`${SITE_META.brand} home`}
+            aria-label={`${brand} home`}
             className="inline-flex shrink-0 items-center transition-opacity hover:opacity-85"
           >
             <Image
-              src="/images/logo/logo-main.png"
-              alt={SITE_META.brand}
+              src={logoMain}
+              alt={brand}
               width={110}
               height={40}
               priority
               className="block w-auto object-contain dark:hidden"
             />
             <Image
-              src="/images/logo/logo-white.png"
-              alt={SITE_META.brand}
+              src={logoWhite}
+              alt={brand}
               width={110}
               height={40}
               priority
@@ -122,7 +138,7 @@ export function Header() {
             }}
             className="hidden items-center gap-1 rounded-full border border-border/60 bg-surface/65 p-1.5 backdrop-blur-md dark:border-white/10 dark:bg-white/[0.04] lg:flex"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const safeHref = normalizeHref(item.href);
               const isHome = safeHref === "/" || item.label.toLowerCase() === "home";
               const isMenus = item.label.toLowerCase() === "menus";

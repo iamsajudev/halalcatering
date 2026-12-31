@@ -12,11 +12,13 @@ interface BookingState {
   resetDraft: () => void;
 }
 
+const VALID_GUEST_COUNTS = [4, 10, 20, 40, 80] as const;
+
 const initialDraft: InquiryDraft = {
   packageId: null,
   selectedMenuIds: [],
   eventDate: "",
-  guestCount: 50,
+  guestCount: 40,
   venue: "",
   occasion: "",
   budgetRange: "",
@@ -50,13 +52,22 @@ export const useBookingStore = create<BookingState>()(
       name: "Halal-booking-draft",
       merge: (persistedState, currentState) => {
         const persisted = persistedState as Partial<BookingState> | undefined;
+        const mergedDraft: InquiryDraft = {
+          ...initialDraft,
+          ...(persisted?.draft ?? {}),
+        };
+        if (
+          typeof mergedDraft.guestCount !== "number" ||
+          !(VALID_GUEST_COUNTS as readonly number[]).includes(
+            mergedDraft.guestCount
+          )
+        ) {
+          mergedDraft.guestCount = 40;
+        }
         return {
           ...currentState,
           ...persisted,
-          draft: {
-            ...initialDraft,
-            ...(persisted?.draft ?? {}),
-          },
+          draft: mergedDraft,
         };
       },
     }

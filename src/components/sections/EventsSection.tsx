@@ -55,7 +55,7 @@ const DEFAULT_EVENT_EXPERIENCES: EventExperience[] = [
       "Dietary-labeled trays for every guest",
     ],
     recommendedCategorySlug: "party-platters",
-    serviceHref: "/services/full-service-catering",
+    serviceHref: "/services/weddings",
   },
   {
     id: "evt-corporate",
@@ -76,7 +76,7 @@ const DEFAULT_EVENT_EXPERIENCES: EventExperience[] = [
       "Vegetarian, vegan & allergen-clear options",
     ],
     recommendedCategorySlug: "lunch",
-    serviceHref: "/services/corporate-catering",
+    serviceHref: "/services/private-dinners",
   },
   {
     id: "evt-private-dining",
@@ -97,7 +97,7 @@ const DEFAULT_EVENT_EXPERIENCES: EventExperience[] = [
       "Optional table styling & cleanup",
     ],
     recommendedCategorySlug: "themed-menus",
-    serviceHref: "/services/private-chef",
+    serviceHref: "/services/chefs-table",
   },
   {
     id: "evt-iftar-galas",
@@ -118,7 +118,7 @@ const DEFAULT_EVENT_EXPERIENCES: EventExperience[] = [
       "Scalable portions for multi-generational tables",
     ],
     recommendedCategorySlug: "desserts",
-    serviceHref: "/services/drop-off-catering",
+    serviceHref: "/services/private-dinners",
   },
 ];
 

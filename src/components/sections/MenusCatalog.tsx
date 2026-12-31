@@ -8,13 +8,23 @@ import { ArrowRight, ArrowUpRight, Leaf, Search, Sparkles, Users, X } from "luci
 import {
     CATERING_PRODUCTS,
     MENU_CATEGORIES,
+    type CateringProduct,
+    type MenuCategory,
     type MenuCategorySlug,
 } from "@/data/menus";
 import { cn } from "@/lib/cn";
 
 type FilterKey = "all" | MenuCategorySlug;
 
-export function MenusCatalog() {
+interface MenusCatalogProps {
+    categories?: MenuCategory[];
+    products?: CateringProduct[];
+}
+
+export function MenusCatalog({
+    categories = MENU_CATEGORIES,
+    products = CATERING_PRODUCTS,
+}: MenusCatalogProps) {
     const searchParams = useSearchParams();
     const initialQuery = searchParams.get("q") ?? "";
 
@@ -34,7 +44,7 @@ export function MenusCatalog() {
     useEffect(() => {
         const syncFromHash = () => {
             const hash = window.location.hash.replace("#", "") as MenuCategorySlug;
-            if (MENU_CATEGORIES.some((cat) => cat.slug === hash)) {
+            if (categories.some((cat) => cat.slug === hash)) {
                 setActiveFilter(hash);
             }
         };
@@ -42,16 +52,16 @@ export function MenusCatalog() {
         syncFromHash();
         window.addEventListener("hashchange", syncFromHash);
         return () => window.removeEventListener("hashchange", syncFromHash);
-    }, []);
+    }, [categories]);
 
     const visibleCategories = useMemo(() => {
-        if (activeFilter === "all") return MENU_CATEGORIES;
-        return MENU_CATEGORIES.filter((category) => category.slug === activeFilter);
-    }, [activeFilter]);
+        if (activeFilter === "all") return categories;
+        return categories.filter((category) => category.slug === activeFilter);
+    }, [activeFilter, categories]);
 
     const filteredProducts = useMemo(() => {
         const q = searchTerm.trim().toLowerCase();
-        return CATERING_PRODUCTS.filter((product) => {
+        return products.filter((product) => {
             const matchesCategory =
                 activeFilter === "all" || product.categorySlug === activeFilter;
             if (!matchesCategory) return false;
@@ -64,7 +74,7 @@ export function MenusCatalog() {
                 product.dietaryTags.some((tag) => tag.toLowerCase().includes(q))
             );
         });
-    }, [activeFilter, searchTerm]);
+    }, [activeFilter, products, searchTerm]);
 
     return (
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -87,7 +97,7 @@ export function MenusCatalog() {
                         All Categories
                     </button>
 
-                    {MENU_CATEGORIES.map((category) => {
+                    {categories.map((category) => {
                         const isSelected = activeFilter === category.slug;
                         return (
                             <button
@@ -210,9 +220,11 @@ export function MenusCatalog() {
                                                         sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
                                                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                                                     />
-                                                    <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
-                                                        {product.tag}
-                                                    </span>
+                                                    {product.tag && (
+                                                        <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-white backdrop-blur-sm">
+                                                            {product.tag}
+                                                        </span>
+                                                    )}
                                                 </div>
 
                                                 <div className="p-5">
